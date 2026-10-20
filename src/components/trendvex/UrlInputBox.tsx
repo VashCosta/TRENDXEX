@@ -129,7 +129,7 @@ export function UrlInputBox({ onSuccess, initialValue = '', size = 'large' }: Ur
         router.push(`/analysis/${data.id}`);
       }
     } catch {
-      setErrorMsg('Network error connecting to analysis backend. Ensure FastAPI backend is active.');
+      setErrorMsg('Service connection momentarily interrupted. Please retry in a few moments.');
       setLoading(false);
     }
   };

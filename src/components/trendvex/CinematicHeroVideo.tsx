@@ -25,7 +25,7 @@ export interface VideoTrack {
   category: 'global' | 'cyber' | 'portfolio';
 }
 
-const VIDEO_TRACKS: VideoTrack[] = [
+export const VIDEO_TRACKS: VideoTrack[] = [
   {
     id: 'global-network',
     name: 'Global Intelligence Grid',
@@ -57,15 +57,13 @@ export function CinematicHeroVideo() {
   const [selectedTrack, setSelectedTrack] = useState<VideoTrack>(VIDEO_TRACKS[0]);
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [dimmerLevel, setDimmerLevel] = useState<'high' | 'medium' | 'cinematic'>('high');
-  const [showControls, setShowControls] = useState(false);
+  const [dimmerLevel, setDimmerLevel] = useState<'high' | 'medium' | 'cinematic'>('medium');
   const [theaterMode, setTheaterMode] = useState(false);
 
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.muted = isMuted;
       videoRef.current.play().catch(() => {
-        // Autoplay policy fallback: keep muted and retry
         if (videoRef.current) {
           videoRef.current.muted = true;
           setIsMuted(true);
@@ -105,23 +103,23 @@ export function CinematicHeroVideo() {
   const getOverlayOpacityClass = () => {
     switch (dimmerLevel) {
       case 'cinematic':
-        return 'opacity-65'; // Brightest video visibility
+        return 'opacity-50'; // Brightest video visibility
       case 'medium':
-        return 'opacity-80'; // Balanced visibility
+        return 'opacity-70'; // Balanced visibility
       case 'high':
       default:
-        return 'opacity-90'; // High contrast for optimal text legibility
+        return 'opacity-85'; // High contrast for optimal text legibility
     }
   };
 
   return (
     <>
-      {/* 1. Cinematic Background Video Stage */}
-      <div className="hero-video-stage" aria-hidden="true">
+      {/* 1. Full-Screen Edge-to-Edge Cinematic Video Stage (100vw, 100vh) */}
+      <div className="fixed inset-0 w-screen h-screen -z-10 overflow-hidden pointer-events-none select-none">
         <video
           ref={videoRef}
           key={selectedTrack.id}
-          className="hero-bg-video"
+          className="w-full h-full object-cover object-center"
           src={selectedTrack.src}
           autoPlay
           muted={isMuted}
@@ -131,29 +129,40 @@ export function CinematicHeroVideo() {
           preload="auto"
         />
 
-        {/* Cinematic Color Grading Layers */}
-        <div className={`video-grade-overlay transition-opacity duration-700 ${getOverlayOpacityClass()}`} />
-        <div className="video-vignette" />
+        {/* Dark Cinematic Grading Overlay Layer */}
+        <div
+          className={`absolute inset-0 bg-[#08080d] transition-opacity duration-700 pointer-events-none ${getOverlayOpacityClass()}`}
+        />
+
+        {/* Deep Vignette (edges bleed seamlessly into dark canvas) */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            boxShadow: 'inset 0 0 180px 80px rgba(8, 8, 13, 0.95)'
+          }}
+        />
+
+        {/* High-Tech Scanline Grid */}
         <div className="video-scanlines" />
 
-        {/* Ambient Social Media Tint Overlay */}
+        {/* Ambient Social Media Spectral Sheen */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-25 mix-blend-screen"
+          className="absolute inset-0 pointer-events-none opacity-20 mix-blend-screen"
           style={{
             background:
               selectedTrack.category === 'global'
-                ? 'radial-gradient(ellipse at top, rgba(66, 133, 244, 0.35) 0%, rgba(239, 68, 68, 0.2) 50%, transparent 80%)'
+                ? 'radial-gradient(circle at 50% 30%, rgba(66, 133, 244, 0.35) 0%, rgba(239, 68, 68, 0.2) 60%, transparent 90%)'
                 : selectedTrack.category === 'cyber'
-                ? 'radial-gradient(ellipse at top, rgba(240, 148, 51, 0.3) 0%, rgba(225, 48, 108, 0.25) 50%, transparent 80%)'
-                : 'radial-gradient(ellipse at top, rgba(234, 179, 8, 0.25) 0%, rgba(239, 68, 68, 0.2) 60%, transparent 80%)'
+                ? 'radial-gradient(circle at 50% 30%, rgba(240, 148, 51, 0.3) 0%, rgba(225, 48, 108, 0.25) 60%, transparent 90%)'
+                : 'radial-gradient(circle at 50% 30%, rgba(234, 179, 8, 0.25) 0%, rgba(239, 68, 68, 0.2) 60%, transparent 90%)'
           }}
         />
       </div>
 
-      {/* 2. Interactive Video Controller Dock (Floating Top-Right / Hero Footer) */}
-      <div className="relative z-20 flex items-center justify-center pt-2">
-        <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#0e0e16]/85 backdrop-blur-xl border border-zinc-800/90 shadow-2xl shadow-black/80 text-xs">
-          {/* Active Video Indicator */}
+      {/* 2. Interactive Video Controller Dock (Floating Clean Enterprise Bar) */}
+      <div className="relative z-20 flex items-center justify-center w-full max-w-4xl mx-auto pt-1 pb-1">
+        <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#0c0c14]/85 backdrop-blur-xl border border-zinc-800/80 shadow-2xl shadow-black/80 text-xs">
+          {/* Active Status Beacon */}
           <div className="flex items-center gap-2 pl-2 pr-1.5 py-1">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -162,7 +171,7 @@ export function CinematicHeroVideo() {
             <span className="text-zinc-400 font-medium text-[11px] hidden sm:inline">Cinema Engine:</span>
           </div>
 
-          {/* Video Selector Dropdown / Pills */}
+          {/* Video Track Switchers */}
           <div className="flex items-center gap-1">
             {VIDEO_TRACKS.map((track) => {
               const active = selectedTrack.id === track.id;
@@ -173,8 +182,8 @@ export function CinematicHeroVideo() {
                   onClick={() => handleTrackChange(track)}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
                     active
-                      ? 'bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-md shadow-red-950/40 border border-red-500/40'
-                      : 'bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-transparent'
+                      ? 'bg-gradient-to-r from-red-600 via-rose-600 to-red-500 text-white shadow-md shadow-red-950/40 border border-red-500/40'
+                      : 'bg-zinc-900/70 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-transparent'
                   }`}
                   title={track.description}
                 >
@@ -197,7 +206,7 @@ export function CinematicHeroVideo() {
           <button
             type="button"
             onClick={togglePlay}
-            className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
             title={isPlaying ? 'Pause Background Video' : 'Play Background Video'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -208,10 +217,10 @@ export function CinematicHeroVideo() {
           <button
             type="button"
             onClick={toggleMute}
-            className={`flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors cursor-pointer text-[11px] font-medium ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-[11px] font-medium ${
               !isMuted
                 ? 'bg-red-950/70 text-red-300 border border-red-500/40'
-                : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white'
+                : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-white'
             }`}
             title={isMuted ? 'Unmute Video Audio' : 'Mute Video Audio'}
           >
@@ -223,7 +232,7 @@ export function CinematicHeroVideo() {
             ) : (
               <>
                 <Volume2 className="w-3.5 h-3.5 text-red-400 animate-pulse" />
-                <span className="hidden md:inline">Live Audio</span>
+                <span className="hidden md:inline">Audio Live</span>
               </>
             )}
           </button>
@@ -234,7 +243,7 @@ export function CinematicHeroVideo() {
             <button
               type="button"
               onClick={() => setDimmerLevel('high')}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors ${
+              className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors cursor-pointer ${
                 dimmerLevel === 'high' ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-500 hover:text-zinc-300'
               }`}
               title="High contrast for text readability"
@@ -244,7 +253,7 @@ export function CinematicHeroVideo() {
             <button
               type="button"
               onClick={() => setDimmerLevel('medium')}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors ${
+              className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors cursor-pointer ${
                 dimmerLevel === 'medium' ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-500 hover:text-zinc-300'
               }`}
               title="Balanced video and text balance"
@@ -254,7 +263,7 @@ export function CinematicHeroVideo() {
             <button
               type="button"
               onClick={() => setDimmerLevel('cinematic')}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors ${
+              className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors cursor-pointer ${
                 dimmerLevel === 'cinematic' ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-500 hover:text-zinc-300'
               }`}
               title="Maximum cinema immersion"
@@ -267,7 +276,7 @@ export function CinematicHeroVideo() {
           <button
             type="button"
             onClick={() => setTheaterMode(true)}
-            className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer hidden sm:block"
+            className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer hidden sm:block"
             title="Expand into Cinema Theater Showcase"
           >
             <MonitorPlay className="w-3.5 h-3.5" />
@@ -303,7 +312,7 @@ export function CinematicHeroVideo() {
               <button
                 type="button"
                 onClick={() => setTheaterMode(false)}
-                className="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                className="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
               >
                 <Minimize2 className="w-5 h-5" />
               </button>
@@ -343,7 +352,7 @@ export function CinematicHeroVideo() {
               <button
                 type="button"
                 onClick={() => setTheaterMode(false)}
-                className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs transition-colors"
+                className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs transition-colors cursor-pointer"
               >
                 Close Theater
               </button>

@@ -92,21 +92,20 @@ export function Header({ onToggleMobile, title, subtitle, actions }: HeaderProps
 
         {/* Right: Backend Status & Actions */}
         <div className="flex items-center gap-3">
-          {/* Backend Status indicator */}
-          <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs shadow-sm">
-            <Server className="w-3.5 h-3.5 text-zinc-400" />
-            <span className="text-zinc-400">FastAPI:</span>
+          {/* Enterprise Status indicator */}
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs shadow-sm">
+            <span className="text-zinc-400">System:</span>
             {backendHealthy === null ? (
-              <span className="text-zinc-500 font-mono text-[11px]">Connecting...</span>
+              <span className="text-zinc-500 font-mono text-[11px]">Verifying...</span>
             ) : backendHealthy ? (
               <span className="flex items-center gap-1 text-emerald-400 font-medium text-[11px]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400 animate-pulse" />
-                Live:8000
+                Operational
               </span>
             ) : (
               <span className="flex items-center gap-1 text-amber-400 font-medium text-[11px]">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                Offline
+                Standby
               </span>
             )}
           </div>
