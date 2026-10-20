@@ -302,4 +302,162 @@ body {
   opacity: 0.35;
 }
 
+/* ============================================================
+   240 FPS SPEED ANIMATION PHYSICS & SPRING TIMING
+   ============================================================ */
+:root {
+  --spring-240-physics: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-240-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.transform-240fps {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  will-change: transform, opacity, filter, box-shadow;
+}
+
+@keyframes popupSpring240 {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale3d(0.92, 0.92, 1);
+    filter: blur(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale3d(1.015, 1.015, 1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    filter: blur(0px);
+  }
+}
+
+.animate-popup-spring {
+  animation: popupSpring240 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+}
+
+@keyframes toastSpring240 {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale3d(0.92, 0.92, 1);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale3d(1.02, 1.02, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.animate-toast-spring {
+  animation: toastSpring240 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ============================================================
+   HIGHLIGHTING HDR GRAPHICS & 240 FPS HOVER EFFECTS
+   ============================================================ */
+.hdr-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(20, 20, 32, 0.85) 0%, rgba(11, 11, 18, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(20px);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, box-shadow;
+}
+
+.hdr-card:hover {
+  transform: translate3d(0, -6px, 0) scale3d(1.015, 1.015, 1);
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.8),
+              0 0 24px -2px rgba(255, 255, 255, 0.12),
+              inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Luminous Platform-Specific HDR Border Glows */
+.hdr-glow-youtube:hover {
+  border-color: rgba(255, 0, 0, 0.75) !important;
+  box-shadow: 0 18px 45px -8px rgba(255, 0, 0, 0.45),
+              0 0 28px -2px rgba(255, 40, 40, 0.35),
+              inset 0 1px 1px 0 rgba(255, 140, 140, 0.4) !important;
+}
+
+.hdr-glow-instagram:hover {
+  border-color: rgba(225, 48, 108, 0.8) !important;
+  box-shadow: 0 18px 45px -8px rgba(225, 48, 108, 0.45),
+              0 0 28px -2px rgba(240, 148, 51, 0.35),
+              inset 0 1px 1px 0 rgba(255, 160, 200, 0.4) !important;
+}
+
+.hdr-glow-gemini:hover {
+  border-color: rgba(66, 133, 244, 0.8) !important;
+  box-shadow: 0 18px 45px -8px rgba(66, 133, 244, 0.45),
+              0 0 28px -2px rgba(52, 168, 83, 0.35),
+              inset 0 1px 1px 0 rgba(160, 200, 255, 0.4) !important;
+}
+
+.hdr-glow-x:hover {
+  border-color: rgba(29, 161, 242, 0.8) !important;
+  box-shadow: 0 18px 45px -8px rgba(29, 161, 242, 0.45),
+              0 0 28px -2px rgba(56, 189, 248, 0.35),
+              inset 0 1px 1px 0 rgba(186, 230, 253, 0.4) !important;
+}
+
+.hdr-glow-cinema:hover {
+  border-color: rgba(239, 68, 68, 0.8) !important;
+  box-shadow: 0 18px 45px -8px rgba(239, 68, 68, 0.45),
+              0 0 32px -2px rgba(244, 63, 94, 0.4),
+              inset 0 1px 1px 0 rgba(255, 180, 180, 0.4) !important;
+}
+
+/* HDR Highlight Beams */
+.hdr-neon-border {
+  position: relative;
+  overflow: hidden;
+}
+
+.hdr-neon-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.9), transparent);
+  animation: hdrBorderSlide 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes hdrBorderSlide {
+  0% { left: -100%; }
+  50%, 100% { left: 100%; }
+}
+
+/* 240 FPS Micro-Interactions */
+.btn-physics-240 {
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.btn-physics-240:hover {
+  transform: translate3d(0, -2px, 0) scale3d(1.03, 1.03, 1);
+  filter: brightness(1.15);
+}
+
+.btn-physics-240:active {
+  transform: translate3d(0, 1px, 0) scale3d(0.97, 0.97, 1);
+}
+
+
 
