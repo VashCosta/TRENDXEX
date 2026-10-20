@@ -44,6 +44,10 @@ export function RecommendationCards({ recommendations }: RecommendationCardsProp
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
             <Zap className="w-5 h-5 text-red-500 fill-red-500" />
             <span>Evidence-Based AI Recommendations</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-950/80 border border-violet-500/40 text-[10px] font-mono font-bold text-violet-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+              Gemini 2.5 Flash
+            </span>
           </h3>
           <p className="text-xs text-zinc-400 mt-0.5">
             Prescriptive tactical steps derived directly from the observed data metrics, comments, and readability audit.

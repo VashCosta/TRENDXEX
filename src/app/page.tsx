@@ -8,30 +8,34 @@ import {
   BarChart3,
   Sparkles,
   ArrowRight,
-  CheckCircle2,
-  Lock,
-  Layers,
-  FileSpreadsheet,
-  FileText,
-  Search,
-  ExternalLink
+  TrendingUp,
+  Activity,
+  Flame,
+  Radio
 } from 'lucide-react';
-import { YouTubeIcon, InstagramIcon, XIcon } from '@/components/trendvex/PlatformIcons';
+import { YouTubeIcon, InstagramIcon, InstagramGradientIcon, GoogleIcon, XIcon } from '@/components/trendvex/PlatformIcons';
 import { UrlInputBox } from '@/components/trendvex/UrlInputBox';
+import { LiveTrendTicker } from '@/components/trendvex/LiveTrendTicker';
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#09090e] text-white selection:bg-red-500 selection:text-white flex flex-col">
+    <div className="min-h-screen text-white flex flex-col relative">
+      {/* Top Google 4-Color Signature Accent Stripe */}
+      <div className="h-[2px] w-full gradient-google z-50 sticky top-0 shadow-sm shadow-blue-500/20" />
+
       {/* Top Navigation */}
-      <header className="h-20 px-6 sm:px-12 border-b border-[#1e1e28] bg-[#0c0c14]/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between">
+      <header className="h-20 px-6 sm:px-12 border-b border-[#1c1c2a] bg-[#08080d]/85 backdrop-blur-xl sticky top-[2px] z-40 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-rose-500 to-violet-600 flex items-center justify-center shadow-lg shadow-red-950/50 group-hover:scale-105 transition-transform duration-200">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-pink-600 to-violet-600 flex items-center justify-center shadow-lg shadow-red-950/60 group-hover:scale-105 transition-transform duration-200">
             <Zap className="w-5 h-5 text-white fill-white" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
               <span className="font-black tracking-wider text-xl text-white">
                 TREND<span className="text-red-500">VEX</span>
+              </span>
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">
+                AI 2.5
               </span>
             </div>
             <span className="text-[10px] text-zinc-400 font-medium tracking-tight">
@@ -48,32 +52,40 @@ export default function LandingPage() {
             History
           </Link>
           <Link href="/settings" className="text-zinc-400 hover:text-white transition-colors">
-            API Status
+            API Health
           </Link>
           <Link
             href="/dashboard"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-red-500/40 text-white font-semibold text-xs transition-all hover:scale-105"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-500 hover:from-red-500 hover:to-rose-500 text-white font-semibold text-xs transition-all shadow-md shadow-red-950/40 hover:scale-105 cursor-pointer"
           >
             <span>Open Dashboard</span>
-            <ArrowRight className="w-3.5 h-3.5 text-red-400" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative px-6 sm:px-12 pt-20 pb-24 max-w-6xl mx-auto flex flex-col items-center text-center space-y-8">
-        {/* Glow backdrop */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-red-600/10 rounded-full blur-[140px] pointer-events-none -z-10" />
+      {/* Live Marquee Trend Ticker with Authentic Social Media Colors */}
+      <LiveTrendTicker />
 
-        {/* Pill Tag */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-red-500/30 text-xs font-semibold text-red-400 shadow-md shadow-red-950/20">
-          <Sparkles className="w-3.5 h-3.5 text-red-400" />
-          <span>Real-Time Social Media Intelligence</span>
+      {/* Hero Section */}
+      <section className="relative px-6 sm:px-12 pt-14 pb-20 max-w-6xl mx-auto flex flex-col items-center text-center space-y-8">
+        {/* Pill Tag with Live Trend Radar Pulse */}
+        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-red-500/30 text-xs font-semibold text-red-400 shadow-lg shadow-red-950/30">
+          <div className="relative flex items-center justify-center w-2.5 h-2.5">
+            <span className="absolute w-2.5 h-2.5 rounded-full bg-red-500 animate-radar-ring opacity-80" />
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+          </div>
+          <span>Real-Time Social Media Intelligence & Live Trend Radar</span>
+          <span className="w-1 h-1 rounded-full bg-zinc-600" />
+          <span className="text-zinc-400 font-normal">Gemini 2.5 Flash</span>
         </div>
 
-        {/* Main Headline */}
+        {/* Main Headline with Dynamic Gradient */}
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.1]">
-          Understand why <span className="bg-gradient-to-r from-red-500 via-rose-400 to-violet-400 bg-clip-text text-transparent">content performs.</span>
+          Understand why{' '}
+          <span className="bg-gradient-to-r from-red-500 via-pink-500 via-purple-500 to-blue-400 bg-clip-text text-transparent">
+            content performs.
+          </span>
         </h1>
 
         {/* Supporting text */}
@@ -81,31 +93,85 @@ export default function LandingPage() {
           Paste a post, Reel, video, or profile link to uncover content performance, audience reactions, and AI-powered insights.
         </p>
 
-        {/* URL Input Box */}
-        <div className="w-full pt-4">
+        {/* URL Input Box with Laser Scan VFX */}
+        <div className="w-full pt-2">
           <UrlInputBox size="large" />
         </div>
 
-        {/* Platform Coverage Badges */}
-        <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-400">
-          <span className="text-zinc-400 uppercase tracking-wider text-[11px] font-semibold">Authorized Platforms:</span>
-          <div className="flex items-center gap-2">
-            <YouTubeIcon className="w-4 h-4 text-red-500" />
-            <span className="text-zinc-300 font-medium">YouTube (Videos, Shorts, Channels)</span>
+        {/* Platform Coverage Showcase Cards */}
+        <div className="w-full max-w-4xl pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+          {/* YouTube Card */}
+          <div className="p-3.5 rounded-2xl bg-[#111119]/80 border border-[#202030] hover:border-red-500/50 transition-all group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-red-600/10 rounded-full blur-xl group-hover:bg-red-600/20 transition-colors pointer-events-none" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-500">
+                <YouTubeIcon className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-mono font-bold text-red-400 bg-red-950/60 px-1.5 py-0.5 rounded border border-red-500/30">
+                YOUTUBE
+              </span>
+            </div>
+            <div className="font-bold text-white text-sm">Videos & Shorts</div>
+            <p className="text-[11px] text-zinc-400 mt-1 leading-snug">
+              Retention pacing, comment polarity & search shelf-life.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <InstagramIcon className="w-4 h-4 text-pink-500" />
-            <span className="text-zinc-300 font-medium">Instagram (Posts, Reels, Profiles)</span>
+
+          {/* Instagram Card */}
+          <div className="p-3.5 rounded-2xl bg-[#111119]/80 border border-[#202030] hover:border-pink-500/50 transition-all group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-pink-600/10 rounded-full blur-xl group-hover:bg-pink-600/20 transition-colors pointer-events-none" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-2 rounded-xl bg-pink-950/60 border border-pink-500/40">
+                <InstagramGradientIcon className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-mono font-bold text-pink-400 bg-pink-950/60 px-1.5 py-0.5 rounded border border-pink-500/30">
+                INSTAGRAM
+              </span>
+            </div>
+            <div className="font-bold text-white text-sm">Reels & Carousels</div>
+            <p className="text-[11px] text-zinc-400 mt-1 leading-snug">
+              Hook velocity, save-to-share ratios & aesthetic cues.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <XIcon className="w-4 h-4 text-sky-400" />
-            <span className="text-zinc-300 font-medium">X / Twitter (Posts, Profiles)</span>
+
+          {/* Google Gemini AI Card */}
+          <div className="p-3.5 rounded-2xl bg-[#111119]/80 border border-[#202030] hover:border-blue-500/50 transition-all group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-blue-600/10 rounded-full blur-xl group-hover:bg-blue-600/20 transition-colors pointer-events-none" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-2 rounded-xl bg-blue-950/60 border border-blue-500/40">
+                <GoogleIcon className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-mono font-bold text-blue-400 bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-500/30">
+                GOOGLE AI
+              </span>
+            </div>
+            <div className="font-bold text-white text-sm">Gemini 2.5 Flash</div>
+            <p className="text-[11px] text-zinc-400 mt-1 leading-snug">
+              Multi-modal synthesis, grounded evidence & JSON mode.
+            </p>
+          </div>
+
+          {/* X / Twitter Card */}
+          <div className="p-3.5 rounded-2xl bg-[#111119]/80 border border-[#202030] hover:border-sky-500/50 transition-all group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-sky-600/10 rounded-full blur-xl group-hover:bg-sky-600/20 transition-colors pointer-events-none" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-2 rounded-xl bg-sky-950/60 border border-sky-500/40 text-sky-400">
+                <XIcon className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-500/30">
+                X / TWITTER
+              </span>
+            </div>
+            <div className="font-bold text-white text-sm">Posts & Threads</div>
+            <p className="text-[11px] text-zinc-400 mt-1 leading-snug">
+              Repost velocity, reply depth & viral hook structures.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Feature Value Props */}
-      <section className="px-6 sm:px-12 py-16 bg-[#0c0c12]/60 border-t border-[#1e1e28]">
+      {/* Feature Value Props with Live Effects */}
+      <section className="px-6 sm:px-12 py-16 bg-[#0c0c14]/70 border-t border-[#1e1e2d] relative">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
@@ -117,8 +183,8 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-[#12121c] border border-[#20202e] hover:border-red-500/30 transition-all space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-red-950/60 border border-red-500/30 flex items-center justify-center text-red-400">
+            <div className="p-6 rounded-2xl bg-[#111119]/90 border border-[#202030] hover:border-red-500/40 transition-all space-y-3 group hover:shadow-xl hover:shadow-red-950/20">
+              <div className="w-10 h-10 rounded-xl bg-red-950/60 border border-red-500/30 flex items-center justify-center text-red-400 group-hover:scale-110 transition-transform">
                 <BarChart3 className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-white">Empirical Metric Formulas</h3>
@@ -127,8 +193,8 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#12121c] border border-[#20202e] hover:border-red-500/30 transition-all space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-violet-950/60 border border-violet-500/30 flex items-center justify-center text-violet-400">
+            <div className="p-6 rounded-2xl bg-[#111119]/90 border border-[#202030] hover:border-violet-500/40 transition-all space-y-3 group hover:shadow-xl hover:shadow-violet-950/20">
+              <div className="w-10 h-10 rounded-xl bg-violet-950/60 border border-violet-500/30 flex items-center justify-center text-violet-400 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-white">Dual NLP Sentiment Audit</h3>
@@ -137,8 +203,8 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#12121c] border border-[#20202e] hover:border-red-500/30 transition-all space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="p-6 rounded-2xl bg-[#111119]/90 border border-[#202030] hover:border-emerald-500/40 transition-all space-y-3 group hover:shadow-xl hover:shadow-emerald-950/20">
+              <div className="w-10 h-10 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-white">Data Transparency & Audit</h3>
@@ -151,9 +217,9 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto px-6 sm:px-12 py-8 border-t border-[#1e1e28] text-xs text-zinc-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="mt-auto px-6 sm:px-12 py-8 border-t border-[#1e1e2d] text-xs text-zinc-400 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#08080d]">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-white">TRENDVEX</span>
+          <span className="font-bold text-white tracking-wide">TRENDVEX</span>
           <span>&mdash; Decode the Trend. Dominate the Feed.</span>
         </div>
         <div className="flex items-center gap-6">

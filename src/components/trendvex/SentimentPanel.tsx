@@ -43,7 +43,7 @@ export function SentimentPanel({ sentiment }: SentimentPanelProps) {
 
   return (
     <div className="p-6 rounded-2xl bg-[#12121a] border border-[#20202e] space-y-6">
-      {/* Header */}
+      {/* Header with Live Soundwave Visualizer */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -54,8 +54,18 @@ export function SentimentPanel({ sentiment }: SentimentPanelProps) {
             Classified via NLP polarity evaluation on accessible caption text and public audience comments.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5">
+        
+        {/* Live Audio / Polarity Equalizer Waves */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-end gap-1 h-5 px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800">
+            <span className="w-1 bg-emerald-400 rounded-full animate-soundwave-1" />
+            <span className="w-1 bg-emerald-500 rounded-full animate-soundwave-2" />
+            <span className="w-1 bg-amber-400 rounded-full animate-soundwave-3" />
+            <span className="w-1 bg-rose-500 rounded-full animate-soundwave-4" />
+            <span className="w-1 bg-red-500 rounded-full animate-soundwave-5" />
+          </div>
+
+          <span className="px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5 shadow-sm">
             <MessageSquare className="w-3.5 h-3.5 text-zinc-400" />
             <span>{sample_size} comments analyzed</span>
           </span>

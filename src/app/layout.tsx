@@ -40,6 +40,8 @@ export const metadata: Metadata = {
   },
 };
 
+import { AmbientVfxBackground } from '@/components/trendvex/AmbientVfxBackground';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -47,7 +49,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}>
-      <body className="min-h-full flex flex-col bg-[#09090e] text-[#fafafa]">
+      <body className="min-h-full flex flex-col bg-[#08080d] text-[#fafafa] relative selection:bg-red-500 selection:text-white">
+        <AmbientVfxBackground />
         {children}
       </body>
     </html>
