@@ -16,6 +16,7 @@ import {
 import { YouTubeIcon, InstagramIcon, InstagramGradientIcon, GoogleIcon, XIcon } from '@/components/trendvex/PlatformIcons';
 import { UrlInputBox } from '@/components/trendvex/UrlInputBox';
 import { LiveTrendTicker } from '@/components/trendvex/LiveTrendTicker';
+import { CinematicHeroVideo } from '@/components/trendvex/CinematicHeroVideo';
 
 export default function LandingPage() {
   return (
@@ -67,10 +68,13 @@ export default function LandingPage() {
       {/* Live Marquee Trend Ticker with Authentic Social Media Colors */}
       <LiveTrendTicker />
 
-      {/* Hero Section */}
-      <section className="relative px-6 sm:px-12 pt-14 pb-20 max-w-6xl mx-auto flex flex-col items-center text-center space-y-8">
+      {/* Hero Section with Cinematic Video Background System */}
+      <section className="relative px-6 sm:px-12 pt-12 pb-20 max-w-6xl mx-auto flex flex-col items-center text-center space-y-7 overflow-hidden rounded-3xl mt-2 border border-zinc-800/40">
+        {/* Cinematic Video Stage */}
+        <CinematicHeroVideo />
+
         {/* Pill Tag with Live Trend Radar Pulse */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-red-500/30 text-xs font-semibold text-red-400 shadow-lg shadow-red-950/30">
+        <div className="relative z-10 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-zinc-900/90 backdrop-blur-md border border-red-500/30 text-xs font-semibold text-red-400 shadow-lg shadow-red-950/30">
           <div className="relative flex items-center justify-center w-2.5 h-2.5">
             <span className="absolute w-2.5 h-2.5 rounded-full bg-red-500 animate-radar-ring opacity-80" />
             <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
@@ -81,7 +85,7 @@ export default function LandingPage() {
         </div>
 
         {/* Main Headline with Dynamic Gradient */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.1]">
+        <h1 className="relative z-10 text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.1] drop-shadow-md">
           Understand why{' '}
           <span className="bg-gradient-to-r from-red-500 via-pink-500 via-purple-500 to-blue-400 bg-clip-text text-transparent">
             content performs.
@@ -89,17 +93,17 @@ export default function LandingPage() {
         </h1>
 
         {/* Supporting text */}
-        <p className="text-base sm:text-xl text-zinc-400 max-w-2xl leading-relaxed">
+        <p className="relative z-10 text-base sm:text-xl text-zinc-300 max-w-2xl leading-relaxed drop-shadow-sm font-normal">
           Paste a post, Reel, video, or profile link to uncover content performance, audience reactions, and AI-powered insights.
         </p>
 
         {/* URL Input Box with Laser Scan VFX */}
-        <div className="w-full pt-2">
+        <div className="relative z-10 w-full pt-1">
           <UrlInputBox size="large" />
         </div>
 
         {/* Platform Coverage Showcase Cards */}
-        <div className="w-full max-w-4xl pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+        <div className="relative z-10 w-full max-w-4xl pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
           {/* YouTube Card */}
           <div className="p-3.5 rounded-2xl bg-[#111119]/80 border border-[#202030] hover:border-red-500/50 transition-all group relative overflow-hidden">
             <div className="absolute top-0 right-0 w-20 h-20 bg-red-600/10 rounded-full blur-xl group-hover:bg-red-600/20 transition-colors pointer-events-none" />

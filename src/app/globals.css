@@ -252,3 +252,52 @@ body {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
+/* --- Cinematic Video Background System --- */
+.hero-video-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 0.8s ease-in-out, filter 0.8s ease-in-out;
+}
+
+.video-grade-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(8, 8, 13, 0.65) 0%,
+    rgba(8, 8, 13, 0.85) 60%,
+    rgba(8, 8, 13, 0.98) 100%
+  );
+  pointer-events: none;
+}
+
+.video-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 160px 60px rgba(8, 8, 13, 0.95);
+  pointer-events: none;
+}
+
+.video-scanlines {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(18, 18, 26, 0) 50%,
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+
