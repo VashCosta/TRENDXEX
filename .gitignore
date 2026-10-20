@@ -1,0 +1,42 @@
+# Node dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Testing
+/coverage
+.pytest_cache
+
+# Next.js build
+/.next/
+/out/
+/build
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env*.local
+.env
+!.env.example
+backend/.env
+!backend/.env.example
+frontend/.env
+!frontend/.env.example
+
+# Misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+.vercel
