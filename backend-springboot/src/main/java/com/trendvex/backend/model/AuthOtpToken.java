@@ -1,58 +1,67 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
+import java.util.Locale;
 
 /**
  * Stores salted SHA-256 hash of 6-digit single-use OTP codes with short expiration and attempt limits.
+ * Persisted in 'auth_otps' (registration/login) or 'password_resets' (password recovery).
  */
-@Entity
-@Table(name = "auth_otp_tokens")
+@Document(collection = "auth_otps")
 public class AuthOtpToken {
 
     @Id
-    @Column(length = 36, nullable = false)
     private String id;
 
-    @Column(length = 200, nullable = false)
     private String email;
 
-    @Column(length = 32, nullable = false)
+    @Field("normalizedEmail")
+    private String normalizedEmail;
+
     private String purpose; // SIGNUP_VERIFY, PASSWORD_RESET, LOGIN_OTP
 
-    @Column(name = "otp_hash", length = 64, nullable = false)
+    @Field("otpHash")
     private String otpHash;
 
-    @Column(length = 64, nullable = false)
     private String salt;
 
-    @Column(nullable = false)
     private int attempts = 0;
 
-    @Column(name = "max_attempts", nullable = false)
+    @Field("maxAttempts")
     private int maxAttempts = 5;
 
-    @Column(name = "request_ip", length = 64)
+    @Field("requestIp")
     private String requestIp;
 
-    @Column(name = "created_at", nullable = false)
+    @Field("createdAt")
     private Instant createdAt = Instant.now();
 
-    @Column(name = "expires_at", nullable = false)
+    @Indexed(expireAfterSeconds = 0)
+    @Field("expiresAt")
     private Instant expiresAt;
 
-    @Column(name = "used_at")
+    @Field("consumedAt")
     private Instant usedAt;
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public String getEmail() { return email != null ? email : normalizedEmail; }
+    public void setEmail(String email) {
+        this.email = email;
+        this.normalizedEmail = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public String getNormalizedEmail() {
+        if (normalizedEmail != null) return normalizedEmail;
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+    public void setNormalizedEmail(String normalizedEmail) { this.normalizedEmail = normalizedEmail; }
 
     public String getPurpose() { return purpose; }
     public void setPurpose(String purpose) { this.purpose = purpose; }

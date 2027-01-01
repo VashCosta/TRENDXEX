@@ -1,25 +1,19 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "x_intel_posts")
+@Document(collection = "x_intel_posts")
 public class XImportedPost {
 
     @Id
     private String postId;
-
-    @Column(nullable = false)
     private String accountHandle;
 
     private String authorName;
-
-    @Column(length = 2000, nullable = false)
     private String text;
 
     private String postUrl;
@@ -30,8 +24,6 @@ public class XImportedPost {
     private Long quotes;
     private Long impressions;
     private Long followers;
-
-    @Column(length = 1000)
     private String hashtagsJson;
 
     private String sentiment;

@@ -1,9 +1,16 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.XCompetitor;
-import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
 
-public interface XCompetitorRepository extends JpaRepository<XCompetitor, String> {
+import java.util.List;
+import java.util.Optional;
+
+public interface XCompetitorRepository {
+    XCompetitor save(XCompetitor entity);
+    Optional<XCompetitor> findById(String handle);
+    void deleteById(String handle);
+    List<XCompetitor> findAll();
+    void deleteAll();
+    long count();
     List<XCompetitor> findAllByOrderByAddedAtDesc();
 }

@@ -88,11 +88,6 @@ public class ResendWebhookController {
                     .body(Map.of("ok", false, "detail", "Invalid webhook signature."));
         }
 
-        // Idempotent duplicate check
-        if (eventRepo.existsById(svixId)) {
-            return ResponseEntity.ok(Map.of("ok", true, "duplicate", true, "svix_id", svixId));
-        }
-
         Map<String, Object> payload;
         try {
             payload = objectMapper.readValue(rawBody, new TypeReference<>() {});
@@ -113,6 +108,17 @@ public class ResendWebhookController {
             case "email.complained" -> EmailOutboxItem.STATUS_FAILED;
             default -> null;
         };
+
+        // Atomic duplicate suppression via unique _id (svixId) insert
+        ResendWebhookEvent evt = new ResendWebhookEvent();
+        evt.setSvixId(svixId);
+        evt.setEventType(eventType);
+        evt.setProviderMessageId(emailId);
+        evt.setAppliedStatus(mappedStatus);
+        evt.setReceivedAt(Instant.now());
+        if (!eventRepo.insertIfAbsent(evt)) {
+            return ResponseEntity.ok(Map.of("ok", true, "duplicate", true, "svix_id", svixId));
+        }
 
         if (emailId != null && mappedStatus != null) {
             Optional<EmailOutboxItem> outboxOpt = outboxRepo.findFirstByProviderMessageId(emailId);
@@ -140,14 +146,6 @@ public class ResendWebhookController {
                 outboxWorker.syncRelatedEnquiry(item);
             }
         }
-
-        ResendWebhookEvent evt = new ResendWebhookEvent();
-        evt.setSvixId(svixId);
-        evt.setEventType(eventType);
-        evt.setProviderMessageId(emailId);
-        evt.setAppliedStatus(mappedStatus);
-        evt.setReceivedAt(Instant.now());
-        eventRepo.save(evt);
 
         log.info("Processed signed Resend webhook svixId={} type={} emailId={} appliedStatus={}",
                 svixId, eventType, emailId, mappedStatus);

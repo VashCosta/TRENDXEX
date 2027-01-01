@@ -1,27 +1,16 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 
 /**
  * Persistent transactional email outbox job.
- * Status machine:
- *   PENDING -> PROCESSING -> RELAY_ACCEPTED | API_ACCEPTED -> DELIVERED | BOUNCED
- *   PENDING -> PROCESSING -> FAILED -> (retry with backoff) -> DEAD_LETTER
- * RELAY_ACCEPTED and API_ACCEPTED are NEVER treated as DELIVERED.
  */
-@Entity
-@Table(name = "email_outbox", indexes = {
-        @Index(name = "idx_outbox_idempotency", columnList = "idempotencyKey", unique = true),
-        @Index(name = "idx_outbox_poll", columnList = "status, nextAttemptAt"),
-        @Index(name = "idx_outbox_msg_id", columnList = "providerMessageId"),
-        @Index(name = "idx_outbox_related", columnList = "relatedEntityType, relatedEntityId")
-})
+@Document(collection = "email_outbox")
 public class EmailOutboxItem {
 
     public static final String STATUS_PENDING = "PENDING";
@@ -34,67 +23,77 @@ public class EmailOutboxItem {
     public static final String STATUS_DEAD_LETTER = "DEAD_LETTER";
 
     @Id
-    @Column(length = 64, nullable = false)
     private String id;
 
-    @Column(nullable = false, unique = true, length = 160)
+    @Indexed(unique = true)
+    @Field("idempotencyKey")
     private String idempotencyKey;
 
-    @Column(nullable = false, length = 40)
-    private String jobType; // ENQUIRY_NOTIFICATION, ENQUIRY_ACK, PASSWORD_CHANGED
+    @Field("jobType")
+    private String jobType;
 
-    @Column(length = 40)
-    private String relatedEntityType; // ENQUIRY, USER
+    @Field("relatedEntityType")
+    private String relatedEntityType;
 
-    @Column(length = 64)
+    @Field("relatedEntityId")
     private String relatedEntityId;
 
-    @Column(nullable = false, length = 200)
+    @Field("recipientEmail")
     private String recipientEmail;
 
-    @Column(length = 200)
+    @Field("replyToEmail")
     private String replyToEmail;
 
-    @Column(nullable = false, length = 300)
+    @Field("subject")
     private String subject;
 
-    @Column(columnDefinition = "TEXT", nullable = false)
+    @Field("htmlBody")
     private String htmlBody;
 
-    @Column(columnDefinition = "TEXT", nullable = false)
+    @Field("textBody")
     private String textBody;
 
-    @Column(nullable = false, length = 32)
+    @Field("status")
     private String status = STATUS_PENDING;
 
-    @Column(nullable = false)
+    @Field("attempts")
     private int attempts = 0;
 
-    @Column(nullable = false)
+    @Field("maxAttempts")
     private int maxAttempts = 5;
 
+    @Field("nextAttemptAt")
     private Instant nextAttemptAt = Instant.now();
 
-    @Column(length = 128)
+    @Indexed(sparse = true)
+    @Field("providerMessageId")
     private String providerMessageId;
 
-    @Column(length = 64)
+    @Field("lastErrorCode")
     private String lastErrorCode;
 
-    @Column(length = 600)
+    @Field("lastErrorMessage")
     private String lastErrorMessage;
 
+    @Field("lastHttpStatus")
     private int lastHttpStatus;
 
+    @Field("apiAcceptedAt")
     private Instant apiAcceptedAt;
+
+    @Field("deliveredAt")
     private Instant deliveredAt;
+
+    @Field("bouncedAt")
     private Instant bouncedAt;
+
+    @Field("lastAttemptAt")
     private Instant lastAttemptAt;
 
-    @Column(nullable = false)
+    @Field("createdAt")
     private Instant createdAt = Instant.now();
 
-    @Column(nullable = false)
+    @Field("updatedAt")
     private Instant updatedAt = Instant.now();
 
     public String getId() { return id; }

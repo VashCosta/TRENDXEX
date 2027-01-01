@@ -1,9 +1,16 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.ContactEnquiry;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Sort;
 
-@Repository
-public interface ContactEnquiryRepository extends JpaRepository<ContactEnquiry, String> {
+import java.util.List;
+import java.util.Optional;
+
+public interface ContactEnquiryRepository {
+    ContactEnquiry save(ContactEnquiry entity);
+    Optional<ContactEnquiry> findById(String id);
+    List<ContactEnquiry> findAll();
+    List<ContactEnquiry> findAll(Sort sort);
+    void deleteAll();
+    long count();
 }

@@ -2,13 +2,18 @@ package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.AnalysisRecord;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
-@Repository
-public interface AnalysisRecordRepository extends JpaRepository<AnalysisRecord, String> {
+public interface AnalysisRecordRepository {
+    AnalysisRecord save(AnalysisRecord entity);
+    Optional<AnalysisRecord> findById(String id);
+    boolean existsById(String id);
+    void deleteById(String id);
+    List<AnalysisRecord> findAll();
+    void deleteAll();
+    long count();
     List<AnalysisRecord> findAllByOrderByCreatedAtDesc(Pageable pageable);
     List<AnalysisRecord> findByOwnerUserIdOrderByCreatedAtDesc(String ownerUserId, Pageable pageable);
 }

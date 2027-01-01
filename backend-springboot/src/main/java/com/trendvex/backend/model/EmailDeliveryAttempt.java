@@ -1,55 +1,48 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 
 /**
  * Audit trail for transactional email delivery attempts.
- * Never stores plaintext OTPs, passwords, API keys, or full unmasked user emails.
  */
-@Entity
-@Table(name = "email_delivery_attempts", indexes = {
-        @Index(name = "idx_eda_request_id", columnList = "requestId"),
-        @Index(name = "idx_eda_created_at", columnList = "createdAt")
-})
+@Document(collection = "email_delivery_attempts")
 public class EmailDeliveryAttempt {
 
     @Id
-    @Column(length = 64)
     private String id;
 
-    @Column(nullable = false, length = 64)
+    @Field("requestId")
     private String requestId;
 
-    @Column(nullable = false, length = 40)
+    @Field("purpose")
     private String purpose;
 
-    @Column(nullable = false, length = 200)
+    @Field("maskedRecipient")
     private String maskedRecipient;
 
-    @Column(length = 160)
+    @Field("senderDomain")
     private String senderDomain;
 
-    @Column(nullable = false, length = 40)
-    private String status; // DELIVERED, EMAIL_DOMAIN_NOT_VERIFIED, FAILED_NOT_CONFIGURED, FAILED_PROVIDER_ERROR
+    @Field("status")
+    private String status;
 
-    @Column(length = 64)
+    @Field("errorCode")
     private String errorCode;
 
+    @Field("httpStatus")
     private int httpStatus;
 
-    @Column(length = 128)
+    @Field("providerMessageId")
     private String providerMessageId;
 
-    @Column(length = 500)
+    @Field("failureDetail")
     private String failureDetail;
 
-    @Column(nullable = false)
+    @Field("createdAt")
     private Instant createdAt;
 
     public String getId() { return id; }

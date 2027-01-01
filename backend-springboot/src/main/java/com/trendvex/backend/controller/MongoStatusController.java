@@ -3,7 +3,6 @@ package com.trendvex.backend.controller;
 import com.trendvex.backend.config.TrendvexProperties;
 import com.trendvex.backend.exception.ApiException;
 import com.trendvex.backend.model.AppUser;
-import com.trendvex.backend.service.MongoBackfillService;
 import com.trendvex.backend.service.MongoStatusService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * MongoDB Atlas diagnostics and local-to-Mongo synchronization endpoints.
+ * MongoDB Atlas diagnostics endpoints.
  * Strictly requires authenticated administrator authorization (401 / 403).
  */
 @RestController
@@ -25,17 +24,14 @@ import java.util.Map;
 public class MongoStatusController {
 
     private final MongoStatusService mongoStatusService;
-    private final MongoBackfillService mongoBackfillService;
     private final TrendvexProperties properties;
 
     @Autowired
     public MongoStatusController(
             MongoStatusService mongoStatusService,
-            @Autowired(required = false) MongoBackfillService mongoBackfillService,
             @Autowired(required = false) TrendvexProperties properties
     ) {
         this.mongoStatusService = mongoStatusService;
-        this.mongoBackfillService = mongoBackfillService;
         this.properties = properties;
     }
 
@@ -56,22 +52,17 @@ public class MongoStatusController {
     @PostMapping("/sync")
     public ResponseEntity<Map<String, Object>> syncLocalToMongo(Authentication authentication) {
         requireAdmin(authentication);
-        if (mongoBackfillService == null) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body(Map.of("synced", false, "message", "Sync service unavailable."));
-        }
-        Map<String, Object> res = mongoBackfillService.syncAllFromLocalDb();
-        boolean ok = Boolean.TRUE.equals(res.get("synced"));
-        return ResponseEntity.status(ok ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE).body(res);
+        return ResponseEntity.status(HttpStatus.GONE).body(Map.of(
+                "synced", false,
+                "status", "RUNTIME_H2_REMOVED",
+                "message", "Runtime H2 backfill has been removed. Use the standalone offline migrator (tools/h2-to-mongo-migrator) for legacy H2 exports."
+        ));
     }
 
     @GetMapping("/collections")
     public Map<String, Object> collectionCounts(Authentication authentication) {
         requireAdmin(authentication);
-        if (mongoBackfillService == null) {
-            return Map.of("counts", Map.of());
-        }
-        return Map.of("counts", mongoBackfillService.getCollectionCounts());
+        return Map.of("counts", mongoStatusService.getCollectionCounts());
     }
 
     private void requireAdmin(Authentication auth) {

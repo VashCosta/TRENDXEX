@@ -1,9 +1,14 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.SocialAccount;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public interface SocialAccountRepository extends JpaRepository<SocialAccount, String> {
+import java.util.List;
+import java.util.Optional;
+
+public interface SocialAccountRepository {
+    SocialAccount save(SocialAccount entity);
+    Optional<SocialAccount> findById(String platform);
+    List<SocialAccount> findAll();
+    void deleteAll();
+    long count();
 }

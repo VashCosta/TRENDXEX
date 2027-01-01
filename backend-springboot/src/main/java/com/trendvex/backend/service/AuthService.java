@@ -21,7 +21,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.net.URLEncoder;
@@ -157,8 +156,6 @@ public class AuthService {
         m.put("created_at", u.getCreatedAt() != null ? u.getCreatedAt().toString() : null);
         return m;
     }
-
-    @Transactional
     public Map<String, Object> registerWithEmail(
             String fullName,
             String emailRaw,
@@ -169,8 +166,6 @@ public class AuthService {
     ) {
         return registerWithEmail(fullName, emailRaw, password, confirmPassword, acceptTerms, clientIp, null, null);
     }
-
-    @Transactional
     public Map<String, Object> registerWithEmail(
             String fullName,
             String emailRaw,
@@ -344,8 +339,6 @@ public class AuthService {
         out.put("message", "A 6-digit verification code has been dispatched to " + email + ". Please check your inbox (and spam folder).");
         return out;
     }
-
-    @Transactional
     public Map<String, Object> verifySignupOtp(String emailRaw, String otpCode, String userAgent, HttpServletResponse response) {
         String email = normalizeEmail(emailRaw);
         verifyOtpInternal(email, "SIGNUP_VERIFY", otpCode);
@@ -376,8 +369,6 @@ public class AuthService {
         out.put("message", "Email verified successfully. Welcome to TRENDVEX.");
         return out;
     }
-
-    @Transactional
     public Map<String, Object> resendOtp(String emailRaw, String purposeRaw, String clientIp) {
         String email = normalizeEmail(emailRaw);
         String purpose = normalizePurpose(purposeRaw);
@@ -445,13 +436,9 @@ public class AuthService {
         out.put("message", "A new 6-digit verification code has been dispatched to " + email + ".");
         return out;
     }
-
-    @Transactional
     public Map<String, Object> loginWithPassword(String emailRaw, String password, String userAgent, HttpServletResponse response) {
         return loginWithPassword(emailRaw, password, true, userAgent, response);
     }
-
-    @Transactional
     public Map<String, Object> loginWithPassword(String emailRaw, String password, boolean rememberMe, String userAgent, HttpServletResponse response) {
         String email = normalizeEmail(emailRaw);
         if (!isValidEmail(email)) {
@@ -499,8 +486,6 @@ public class AuthService {
         out.put("user", toUserDto(user));
         return out;
     }
-
-    @Transactional
     public Map<String, Object> requestLoginOtp(String emailRaw, String clientIp) {
         String email = normalizeEmail(emailRaw);
         if (!isValidEmail(email)) {
@@ -559,13 +544,9 @@ public class AuthService {
                 "message", "If a verified account exists for this email, a 6-digit sign-in code has been dispatched."
         );
     }
-
-    @Transactional
     public Map<String, Object> verifyLoginOtp(String emailRaw, String otpCode, String userAgent, HttpServletResponse response) {
         return verifyLoginOtp(emailRaw, otpCode, true, userAgent, response);
     }
-
-    @Transactional
     public Map<String, Object> verifyLoginOtp(String emailRaw, String otpCode, boolean rememberMe, String userAgent, HttpServletResponse response) {
         String email = normalizeEmail(emailRaw);
         verifyOtpInternal(email, "LOGIN_OTP", otpCode);
@@ -589,8 +570,6 @@ public class AuthService {
         issueSessionCookie(user.getId(), userAgent, response, rememberMe ? 30L : 1L);
         return Map.of("success", true, "user", toUserDto(user));
     }
-
-    @Transactional
     public Map<String, Object> requestPasswordReset(String emailRaw, String clientIp) {
         String email = normalizeEmail(emailRaw);
         if (!isValidEmail(email)) {
@@ -635,8 +614,6 @@ public class AuthService {
                 "message", "If an account exists for this email, a 6-digit password reset code has been sent."
         );
     }
-
-    @Transactional
     public Map<String, Object> resetPassword(String emailRaw, String otpCode, String newPassword, String confirmPassword) {
         String email = normalizeEmail(emailRaw);
         validatePasswordStrength(newPassword, confirmPassword);
@@ -662,8 +639,6 @@ public class AuthService {
 
         return Map.of("success", true, "message", "Your password has been updated. Please sign in with your new password.");
     }
-
-    @Transactional
     public Map<String, Object> changePassword(AppUser user, String currentPassword, String newPassword, String confirmPassword, HttpServletResponse response, String userAgent) {
         if (user.getPasswordHash() != null && !user.getPasswordHash().isBlank()) {
             if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
@@ -697,8 +672,6 @@ public class AuthService {
 
         return Map.of("success", true, "message", "Password updated successfully.");
     }
-
-    @Transactional
     public Map<String, Object> requestAccountDeletion(AppUser user, HttpServletResponse response) {
         user.setDeletionRequestedAt(Instant.now());
         user.setUpdatedAt(Instant.now());
@@ -708,8 +681,6 @@ public class AuthService {
         clearSessionCookie(response);
         return Map.of("success", true, "message", "Your account deletion request has been recorded and you have been signed out.");
     }
-
-    @Transactional
     public void logout(String rawSessionToken, HttpServletResponse response) {
         if (rawSessionToken != null && !rawSessionToken.isBlank()) {
             String hash = sha256Hex(rawSessionToken);
@@ -763,8 +734,6 @@ public class AuthService {
                 + "&access_type=online"
                 + "&prompt=select_account";
     }
-
-    @Transactional
     public AppUser handleGoogleCallback(
             String code,
             String state,
@@ -913,30 +882,7 @@ public class AuthService {
     }
 
     private Optional<AppUser> findUserForAuth(String normalizedEmail) {
-        Optional<AppUser> local = userRepo.findByEmailIgnoreCase(normalizedEmail);
-        if (local.isPresent()) {
-            return local;
-        }
-        if (mongoAuthStore != null && mongoAuthStore.isAvailable()) {
-            Optional<com.trendvex.backend.model.mongo.UserDocument> mongoUser =
-                    mongoAuthStore.findVerifiedUserByNormalizedEmail(normalizedEmail);
-            if (mongoUser.isPresent()) {
-                var md = mongoUser.get();
-                AppUser hydrated = new AppUser();
-                hydrated.setId(md.getId() != null ? md.getId() : UUID.randomUUID().toString());
-                hydrated.setFullName(md.getFullName() != null ? md.getFullName() : normalizedEmail.split("@")[0]);
-                hydrated.setEmail(normalizedEmail);
-                hydrated.setPasswordHash(md.getPasswordHash());
-                hydrated.setAvatarUrl(md.getAvatarUrl());
-                hydrated.setAuthProvider(md.getAuthProvider() != null ? md.getAuthProvider() : "EMAIL");
-                hydrated.setGoogleSub(md.getGoogleSub());
-                hydrated.setEmailVerified(md.isEmailVerified());
-                hydrated.setCreatedAt(md.getCreatedAt() != null ? md.getCreatedAt() : Instant.now());
-                hydrated.setUpdatedAt(Instant.now());
-                return Optional.of(userRepo.save(hydrated));
-            }
-        }
-        return Optional.empty();
+        return userRepo.findByEmailIgnoreCase(normalizedEmail);
     }
 
     private void evictSessionsForUser(String userId) {
@@ -1088,27 +1034,27 @@ public class AuthService {
 
         String candidateHash = sha256Hex(token.getSalt() + ":" + code);
         if (!constantTimeEquals(candidateHash, token.getOtpHash())) {
-            token.setAttempts(token.getAttempts() + 1);
-            Instant consumed = null;
-            if (token.getAttempts() >= token.getMaxAttempts()) {
-                consumed = Instant.now();
-                token.setUsedAt(consumed);
-            }
-            otpRepo.save(token);
+            Instant failNow = Instant.now();
+            AuthOtpToken updated = otpRepo
+                    .incrementAttemptsAtomically(token.getId(), purpose, token.getMaxAttempts(), failNow)
+                    .orElse(token);
+            Instant consumed = updated.getUsedAt();
             if (mongoAuthStore != null) {
-                mongoAuthStore.recordOtpVerificationOutcome(token.getId(), purpose, token.getAttempts(), consumed);
+                mongoAuthStore.recordOtpVerificationOutcome(token.getId(), purpose, updated.getAttempts(), consumed);
             }
-            int left = Math.max(0, token.getMaxAttempts() - token.getAttempts());
+            int left = Math.max(0, updated.getMaxAttempts() - updated.getAttempts());
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     left > 0 ? "Incorrect verification code. " + left + " attempt(s) remaining."
                             : "Incorrect verification code. Maximum attempts reached; please request a new code.");
         }
 
         Instant consumed = Instant.now();
-        token.setUsedAt(consumed);
-        otpRepo.save(token);
+        Optional<AuthOtpToken> claimed = otpRepo.consumeValidOtpAtomically(token.getId(), purpose, consumed);
+        if (claimed.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "This verification code has already been used or expired. Please request a new code.");
+        }
         if (mongoAuthStore != null) {
-            mongoAuthStore.recordOtpVerificationOutcome(token.getId(), purpose, token.getAttempts(), consumed);
+            mongoAuthStore.recordOtpVerificationOutcome(token.getId(), purpose, claimed.get().getAttempts(), consumed);
         }
     }
 

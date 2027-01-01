@@ -1,69 +1,32 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "evidence_records")
+@Document(collection = "evidence_records")
 public class EvidenceRecord {
 
     @Id
-    @Column(length = 64, nullable = false)
     private String id;
-
-    @Column(name = "evidence_code", length = 32, nullable = false)
     private String evidenceCode; // e.g., EV-001
-
-    @Column(name = "analysis_run_id", length = 40, nullable = false)
     private String analysisRunId;
-
-    @Column(length = 32, nullable = false)
     private String platform; // YOUTUBE, X
-
-    @Column(length = 120, nullable = false)
     private String metric;
-
-    @Column(name = "numeric_value")
     private Double numericValue;
-
-    @Column(name = "text_value", columnDefinition = "TEXT")
     private String textValue;
-
-    @Column(name = "source_api_field", length = 150)
     private String sourceApiField;
-
-    @Column(length = 120, nullable = false)
     private String source; // YOUTUBE_DATA_API, X_API_V2, SAMPLE_DATASET, etc.
-
-    @Column(name = "retrieved_at", nullable = false)
     private Instant retrievedAt = Instant.now();
-
-    @Column(name = "measurement_period", length = 64, nullable = false)
     private String measurementPeriod;
-
-    @Column(name = "sample_size", nullable = false)
     private int sampleSize;
-
-    @Column(name = "calculation_method", columnDefinition = "TEXT")
     private String calculationMethod;
-
-    @Column(name = "comparison_baseline", columnDefinition = "TEXT")
     private String comparisonBaseline;
-
-    @Column(name = "confidence_level", length = 24, nullable = false)
     private String confidenceLevel; // HIGH, MEDIUM, LOW, NONE
-
-    @Column(length = 32, nullable = false)
     private String status; // VERIFIED, OBSERVED_PATTERN, HYPOTHESIS, INSUFFICIENT_DATA, UNAVAILABLE, CONFLICTING_DATA
-
-    @Column(name = "is_demo", nullable = false)
     private boolean demo;
-
-    @Column(columnDefinition = "TEXT")
     private String notes;
 
     public String getId() { return id; }

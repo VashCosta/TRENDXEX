@@ -1,12 +1,13 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.GrokUsageLog;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
-public interface GrokUsageRepository extends JpaRepository<GrokUsageLog, String> {
+public interface GrokUsageRepository {
+    GrokUsageLog save(GrokUsageLog entity);
+    List<GrokUsageLog> findAll();
+    void deleteAll();
+    long count();
     List<GrokUsageLog> findTop30ByOrderByCreatedAtDesc();
 }

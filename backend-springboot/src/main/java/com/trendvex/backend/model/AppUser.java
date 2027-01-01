@@ -1,55 +1,64 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
+import java.util.Locale;
 
-@Entity
-@Table(name = "app_users")
+@Document(collection = "users")
 public class AppUser {
 
     @Id
-    @Column(length = 36, nullable = false)
     private String id;
 
-    @Column(name = "full_name", length = 150, nullable = false)
+    @Field("fullName")
     private String fullName;
 
-    @Column(length = 200, nullable = false, unique = true)
     private String email;
 
-    @Column(name = "password_hash", length = 255)
+    @Indexed(unique = true)
+    @Field("normalizedEmail")
+    private String normalizedEmail;
+
+    @Field("passwordHash")
     private String passwordHash;
 
-    @Column(name = "avatar_url", columnDefinition = "TEXT")
+    @Field("avatarUrl")
     private String avatarUrl;
 
-    @Column(name = "auth_provider", length = 30, nullable = false)
+    @Field("authProvider")
     private String authProvider = "EMAIL"; // EMAIL, GOOGLE, BOTH
 
-    @Column(name = "google_sub", length = 128, unique = true)
+    @Indexed(sparse = true)
+    @Field("googleSub")
     private String googleSub;
 
-    @Column(name = "email_verified", nullable = false)
+    @Field("emailVerified")
     private boolean emailVerified = false;
 
-    @Column(name = "role", length = 20)
+    @Field("role")
     private String role = "USER"; // USER, ADMIN
 
-    @Column(name = "terms_accepted_at")
+    @Field("accountStatus")
+    private String accountStatus = "ACTIVE";
+
+    @Field("termsAcceptedAt")
     private Instant termsAcceptedAt;
 
-    @Column(name = "deletion_requested_at")
+    @Field("deletionRequestedAt")
     private Instant deletionRequestedAt;
 
-    @Column(name = "created_at", nullable = false)
+    @Field("createdAt")
     private Instant createdAt = Instant.now();
 
-    @Column(name = "updated_at", nullable = false)
+    @Field("updatedAt")
     private Instant updatedAt = Instant.now();
+
+    @Field("lastLoginAt")
+    private Instant lastLoginAt;
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -58,7 +67,16 @@ public class AppUser {
     public void setFullName(String fullName) { this.fullName = fullName; }
 
     public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public void setEmail(String email) {
+        this.email = email;
+        this.normalizedEmail = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public String getNormalizedEmail() {
+        if (normalizedEmail != null) return normalizedEmail;
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+    public void setNormalizedEmail(String normalizedEmail) { this.normalizedEmail = normalizedEmail; }
 
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
@@ -78,6 +96,13 @@ public class AppUser {
     public String getRole() { return role == null || role.isBlank() ? "USER" : role; }
     public void setRole(String role) { this.role = role; }
 
+    public String getAccountStatus() {
+        if (accountStatus != null && !accountStatus.isBlank()) return accountStatus;
+        if (deletionRequestedAt != null) return "PENDING_DELETION";
+        return emailVerified ? "ACTIVE" : "PENDING_VERIFICATION";
+    }
+    public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
+
     public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
     public void setTermsAcceptedAt(Instant termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
 
@@ -89,4 +114,7 @@ public class AppUser {
 
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+
+    public Instant getLastLoginAt() { return lastLoginAt; }
+    public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
 }

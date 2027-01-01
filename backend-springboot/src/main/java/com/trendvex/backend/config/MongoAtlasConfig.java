@@ -9,24 +9,28 @@ import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.index.IndexOperations;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Conditional MongoDB Atlas configuration for TRENDVEX.
+ * Primary MongoDB Atlas configuration for TRENDVEX (MongoDB-only architecture).
  *
- * - Reads SPRING_DATA_MONGODB_URI exclusively from backend environment.
+ * - Reads SPRING_DATA_MONGODB_URI exclusively from backend environment / secret files.
  * - Never logs, prints, or exposes the connection URI or credentials.
- * - Preserves existing JPA/H2 database and authentication without migration or deletion.
- * - Safely skips MongoDB initialization when SPRING_DATA_MONGODB_URI is unset.
+ * - Fails production startup cleanly if SPRING_DATA_MONGODB_URI is unset (no H2 fallback).
  */
 @Configuration
 public class MongoAtlasConfig {
@@ -76,7 +80,28 @@ public class MongoAtlasConfig {
             new IndexSpec("mongo_health_checks", "idx_health_ttl", "created_at (ASC)", false, 3600),
             // 14. user_activities (timestamped user activity timeline)
             new IndexSpec("user_activities", "idx_user_activities_user_time", "userId (ASC), occurredAt (DESC)", false, null),
-            new IndexSpec("user_activities", "idx_user_activities_time", "occurredAt (DESC)", false, null)
+            new IndexSpec("user_activities", "idx_user_activities_time", "occurredAt (DESC)", false, null),
+            // 15. user_sessions (opaque tokenHash primary key + user revocation + TTL cleanup)
+            new IndexSpec("user_sessions", "idx_user_sessions_user_revoked", "userId (ASC), revoked (ASC)", false, null),
+            new IndexSpec("user_sessions", "idx_user_sessions_ttl", "expiresAt (ASC)", false, 0),
+            // 16. analyses (full AnalysisRecord documents per owner)
+            new IndexSpec("analyses", "idx_analyses_owner_created", "ownerUserId (ASC), createdAt (DESC)", false, null),
+            new IndexSpec("analyses", "idx_analyses_created", "createdAt (DESC)", false, null),
+            // 17. analysis_jobs, analysis_runs, evidence, findings, recommendations, snapshots, experiments, notes, x_*, usage
+            new IndexSpec("analysis_jobs", "idx_analysis_jobs_started", "startedAt (DESC)", false, null),
+            new IndexSpec("analysis_runs", "idx_analysis_runs_started", "startedAt (DESC)", false, null),
+            new IndexSpec("evidence_records", "idx_evidence_run_code", "analysisRunId (ASC), evidenceCode (ASC)", false, null),
+            new IndexSpec("performance_findings", "idx_findings_run_code", "analysisRunId (ASC), findingCode (ASC)", false, null),
+            new IndexSpec("intelligence_recommendations", "idx_recs_run_priority", "analysisRunId (ASC), priorityScore (DESC)", false, null),
+            new IndexSpec("metric_snapshots", "idx_metric_snapshots_platform_time", "platform (ASC), capturedAt (DESC)", false, null),
+            new IndexSpec("growth_experiments", "idx_experiments_created", "createdAt (DESC)", false, null),
+            new IndexSpec("experiment_outcomes", "idx_experiment_outcomes_exp_time", "experimentId (ASC), recordedAt (DESC)", false, null),
+            new IndexSpec("research_notes", "idx_research_notes_retrieved", "retrievedAt (DESC)", false, null),
+            new IndexSpec("x_competitors", "idx_x_competitors_owner_added", "ownerUserId (ASC), addedAt (DESC)", false, null),
+            new IndexSpec("x_intel_posts", "idx_x_intel_posts_handle_time", "accountHandle (ASC), retrievedAt (DESC)", false, null),
+            new IndexSpec("x_manual_research", "idx_x_manual_research_imported", "importedAt (DESC)", false, null),
+            new IndexSpec("provider_usage_records", "idx_provider_usage_created", "createdAt (DESC)", false, null),
+            new IndexSpec("grok_usage_logs", "idx_grok_usage_created", "createdAt (DESC)", false, null)
     );
 
     @Value("${spring.data.mongodb.uri:}")
@@ -112,10 +137,54 @@ public class MongoAtlasConfig {
         return mongoTemplate;
     }
 
+    private final Environment environment;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public MongoAtlasConfig(Environment environment) {
+        this.environment = environment;
+    }
+
+    public MongoAtlasConfig() {
+        this.environment = null;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(MongoOperations.class)
+    public MongoOperations mongoOperations() {
+        boolean isTestProfile = environment != null
+                && Arrays.asList(environment.getActiveProfiles()).contains("test");
+        if (!isConfigured()) {
+            if (!isTestProfile) {
+                throw new IllegalStateException(
+                        "SPRING_DATA_MONGODB_URI is required: TRENDVEX uses MongoDB Atlas as its sole database and H2 fallback has been removed.");
+            }
+            return null;
+        }
+        initClientIfNeeded();
+        if (this.mongoTemplate == null && !isTestProfile) {
+            throw new IllegalStateException(
+                    "MongoDB Atlas initialization failed. Verify SPRING_DATA_MONGODB_URI and Atlas network access.");
+        }
+        return this.mongoTemplate;
+    }
+
     @PostConstruct
     public void init() {
+        boolean isTestProfile = environment != null
+                && Arrays.asList(environment.getActiveProfiles()).contains("test");
         if (!isConfigured()) {
-            log.info("MongoDB Atlas not initialized (SPRING_DATA_MONGODB_URI is unset). Existing JPA/H2 storage remains active.");
+            if (!isTestProfile) {
+                throw new IllegalStateException(
+                        "SPRING_DATA_MONGODB_URI is required: TRENDVEX uses MongoDB Atlas as its sole database and H2 fallback has been removed.");
+            }
+            log.info("MongoDB Atlas test profile active with unset URI (isolated test MongoOperations expected).");
+            return;
+        }
+        initClientIfNeeded();
+    }
+
+    private synchronized void initClientIfNeeded() {
+        if (this.mongoTemplate != null || !isConfigured()) {
             return;
         }
         try {
@@ -221,6 +290,33 @@ public class MongoAtlasConfig {
             IndexOperations actIdx = template.indexOps("user_activities");
             actIdx.ensureIndex(new Index().on("userId", Sort.Direction.ASC).on("occurredAt", Sort.Direction.DESC).named("idx_user_activities_user_time"));
             actIdx.ensureIndex(new Index().on("occurredAt", Sort.Direction.DESC).named("idx_user_activities_time"));
+
+            // 15. user_sessions (user lookup + TTL cleanup)
+            IndexOperations sessIdx = template.indexOps("user_sessions");
+            sessIdx.ensureIndex(new Index().on("userId", Sort.Direction.ASC).on("revoked", Sort.Direction.ASC).named("idx_user_sessions_user_revoked"));
+            sessIdx.ensureIndex(new Index().on("expiresAt", Sort.Direction.ASC).named("idx_user_sessions_ttl").expire(Duration.ZERO));
+
+            // 16. analyses
+            IndexOperations analysesIdx = template.indexOps("analyses");
+            analysesIdx.ensureIndex(new Index().on("ownerUserId", Sort.Direction.ASC).on("createdAt", Sort.Direction.DESC).named("idx_analyses_owner_created"));
+            analysesIdx.ensureIndex(new Index().on("createdAt", Sort.Direction.DESC).named("idx_analyses_created"));
+
+            // 17. intelligence, experiments, X intel & usage indexes
+            template.indexOps("analysis_jobs").ensureIndex(new Index().on("startedAt", Sort.Direction.DESC).named("idx_analysis_jobs_started"));
+            template.indexOps("analysis_runs").ensureIndex(new Index().on("startedAt", Sort.Direction.DESC).named("idx_analysis_runs_started"));
+            template.indexOps("evidence_records").ensureIndex(new Index().on("analysisRunId", Sort.Direction.ASC).on("evidenceCode", Sort.Direction.ASC).named("idx_evidence_run_code"));
+            template.indexOps("performance_findings").ensureIndex(new Index().on("analysisRunId", Sort.Direction.ASC).on("findingCode", Sort.Direction.ASC).named("idx_findings_run_code"));
+            template.indexOps("intelligence_recommendations").ensureIndex(new Index().on("analysisRunId", Sort.Direction.ASC).on("priorityScore", Sort.Direction.DESC).named("idx_recs_run_priority"));
+            template.indexOps("metric_snapshots").ensureIndex(new Index().on("platform", Sort.Direction.ASC).on("capturedAt", Sort.Direction.DESC).named("idx_metric_snapshots_platform_time"));
+            template.indexOps("growth_experiments").ensureIndex(new Index().on("createdAt", Sort.Direction.DESC).named("idx_experiments_created"));
+            template.indexOps("experiment_outcomes").ensureIndex(new Index().on("experimentId", Sort.Direction.ASC).on("recordedAt", Sort.Direction.DESC).named("idx_experiment_outcomes_exp_time"));
+            template.indexOps("research_notes").ensureIndex(new Index().on("retrievedAt", Sort.Direction.DESC).named("idx_research_notes_retrieved"));
+            template.indexOps("x_competitors").ensureIndex(new Index().on("ownerUserId", Sort.Direction.ASC).on("addedAt", Sort.Direction.DESC).named("idx_x_competitors_owner_added"));
+            template.indexOps("x_intel_posts").ensureIndex(new Index().on("accountHandle", Sort.Direction.ASC).on("retrievedAt", Sort.Direction.DESC).named("idx_x_intel_posts_handle_time"));
+            template.indexOps("x_manual_research").ensureIndex(new Index().on("importedAt", Sort.Direction.DESC).named("idx_x_manual_research_imported"));
+            template.indexOps("provider_usage_records").ensureIndex(new Index().on("createdAt", Sort.Direction.DESC).named("idx_provider_usage_created"));
+            template.indexOps("grok_usage_logs").ensureIndex(new Index().on("createdAt", Sort.Direction.DESC).named("idx_grok_usage_created"));
+            template.indexOps("email_outbox").ensureIndex(new Index().on("relatedEntityType", Sort.Direction.ASC).on("relatedEntityId", Sort.Direction.ASC).on("createdAt", Sort.Direction.DESC).named("idx_email_outbox_related"));
 
             log.info("MongoDB Atlas indexes ensured on database '{}'.", template.getDb().getName());
         } catch (Exception ex) {

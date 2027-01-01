@@ -1,60 +1,29 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "performance_findings")
+@Document(collection = "performance_findings")
 public class PerformanceFinding {
 
     @Id
-    @Column(length = 40, nullable = false)
     private String id;
-
-    @Column(name = "finding_code", length = 32, nullable = false)
     private String findingCode; // e.g., FND-001
-
-    @Column(name = "analysis_run_id", length = 40, nullable = false)
     private String analysisRunId;
-
-    @Column(length = 32, nullable = false)
     private String platform;
-
-    @Column(name = "problem_category", length = 80, nullable = false)
     private String problemCategory;
-
-    @Column(length = 200, nullable = false)
     private String title;
-
-    @Column(columnDefinition = "TEXT", nullable = false)
     private String symptom;
-
-    @Column(length = 32, nullable = false)
     private String status; // VERIFIED, OBSERVED_PATTERN, HYPOTHESIS, INSUFFICIENT_DATA, UNAVAILABLE, CONFLICTING_DATA
-
-    @Column(length = 24, nullable = false)
     private String confidence; // HIGH, MEDIUM, LOW, NONE
-
-    @Column(name = "evidence_ids_json", columnDefinition = "TEXT")
     private String evidenceIdsJson;
-
-    @Column(name = "possible_explanations_json", columnDefinition = "TEXT")
     private String possibleExplanationsJson;
-
-    @Column(name = "missing_information_json", columnDefinition = "TEXT")
     private String missingInformationJson;
-
-    @Column(name = "measurement_period", length = 64)
     private String measurementPeriod;
-
-    @Column(nullable = false)
     private boolean testable;
-
-    @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
     public String getId() { return id; }

@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -55,7 +54,6 @@ public class EmailOutboxWorkerService {
         this.properties = properties;
     }
 
-    @Transactional
     public EmailOutboxItem enqueue(
             String idempotencyKey,
             String jobType,
@@ -116,23 +114,12 @@ public class EmailOutboxWorkerService {
     }
 
     public Optional<EmailOutboxItem> processSingleJob(String outboxId) {
-        Optional<EmailOutboxItem> opt = outboxRepo.findById(outboxId);
-        if (opt.isEmpty()) return Optional.empty();
-        EmailOutboxItem item = opt.get();
-        if (EmailOutboxItem.STATUS_DELIVERED.equals(item.getStatus())
-                || EmailOutboxItem.STATUS_RELAY_ACCEPTED.equals(item.getStatus())
-                || EmailOutboxItem.STATUS_API_ACCEPTED.equals(item.getStatus())
-                || EmailOutboxItem.STATUS_BOUNCED.equals(item.getStatus())
-                || EmailOutboxItem.STATUS_DEAD_LETTER.equals(item.getStatus())) {
-            return Optional.of(item);
-        }
-
         Instant now = Instant.now();
-        item.setStatus(EmailOutboxItem.STATUS_PROCESSING);
-        item.setAttempts(item.getAttempts() + 1);
-        item.setLastAttemptAt(now);
-        item.setUpdatedAt(now);
-        outboxRepo.save(item);
+        Optional<EmailOutboxItem> claimed = outboxRepo.claimForProcessing(outboxId, POLLABLE_STATUSES, now);
+        if (claimed.isEmpty()) {
+            return outboxRepo.findById(outboxId);
+        }
+        EmailOutboxItem item = claimed.get();
 
         TransactionalEmailService.EmailDeliveryResult res = emailService.sendOutboxMessage(
                 item.getId(),

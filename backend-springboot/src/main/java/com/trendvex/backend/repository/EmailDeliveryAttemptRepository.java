@@ -1,11 +1,14 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.EmailDeliveryAttempt;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface EmailDeliveryAttemptRepository extends JpaRepository<EmailDeliveryAttempt, String> {
+public interface EmailDeliveryAttemptRepository {
+    EmailDeliveryAttempt save(EmailDeliveryAttempt entity);
+    List<EmailDeliveryAttempt> findAll();
+    void deleteAll();
+    long count();
     List<EmailDeliveryAttempt> findTop50ByOrderByCreatedAtDesc();
     List<EmailDeliveryAttempt> findByRequestIdOrderByCreatedAtDesc(String requestId);
 }

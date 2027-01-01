@@ -1,33 +1,24 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "social_accounts")
+@Document(collection = "social_accounts")
 public class SocialAccount {
 
     @Id
-    @Column(length = 50, nullable = false)
     private String platform;
 
-    @Column(name = "display_name", length = 120, nullable = false)
     private String displayName;
 
-    @Column(name = "account_handle", length = 150)
     private String accountHandle;
 
-    @Column(name = "connection_status", length = 50, nullable = false)
     private String connectionStatus = "disconnected";
 
-    @Column(name = "permission_scope", columnDefinition = "TEXT")
     private String permissionScope;
 
-    @Column(name = "last_synced_at")
     private Instant lastSyncedAt;
 
     public String getPlatform() {

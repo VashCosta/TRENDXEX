@@ -1,69 +1,32 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "analysis_jobs")
+@Document(collection = "analysis_jobs")
 public class AnalysisJob {
 
     @Id
-    @Column(length = 40, nullable = false)
     private String id;
-
-    @Column(name = "owner_token", length = 64, nullable = false)
     private String ownerToken;
-
-    @Column(name = "owner_user_id", length = 36)
     private String ownerUserId;
-
-    @Column(name = "submitted_url", columnDefinition = "TEXT", nullable = false)
     private String submittedUrl;
-
-    @Column(name = "normalized_url", columnDefinition = "TEXT")
     private String normalizedUrl;
-
-    @Column(length = 32, nullable = false)
     private String platform;
-
-    @Column(name = "content_type", length = 32)
     private String contentType;
-
-    @Column(name = "content_id", length = 120)
     private String contentId;
-
-    @Column(length = 40, nullable = false)
     private String status;
-
-    @Column(name = "current_stage", length = 40, nullable = false)
     private String currentStage;
-
-    @Column(name = "completed_stages_json", columnDefinition = "TEXT")
     private String completedStagesJson;
-
-    @Column(name = "latest_message", columnDefinition = "TEXT")
     private String latestMessage;
-
-    @Column(name = "failure_reason", columnDefinition = "TEXT")
     private String failureReason;
-
-    @Column(name = "analysis_record_id", length = 40)
     private String analysisRecordId;
-
-    @Column(name = "result_json", columnDefinition = "TEXT")
     private String resultJson;
-
-    @Column(name = "started_at", nullable = false)
     private Instant startedAt = Instant.now();
-
-    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
-
-    @Column(name = "completed_at")
     private Instant completedAt;
 
     public String getId() { return id; }

@@ -16,8 +16,12 @@ public class EnquiryDocument {
     private String name;
     private String email;
     private String company;
+    @Field("service_interest")
+    private String serviceInterest;
     private String subject;
     private String message;
+    @Field("submitted_ip")
+    private String submittedIp;
 
     @Field("receiver_email")
     private String receiverEmail;
@@ -51,10 +55,14 @@ public class EnquiryDocument {
     public void setEmail(String email) { this.email = email; }
     public String getCompany() { return company; }
     public void setCompany(String company) { this.company = company; }
+    public String getServiceInterest() { return serviceInterest; }
+    public void setServiceInterest(String serviceInterest) { this.serviceInterest = serviceInterest; }
     public String getSubject() { return subject; }
     public void setSubject(String subject) { this.subject = subject; }
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+    public String getSubmittedIp() { return submittedIp; }
+    public void setSubmittedIp(String submittedIp) { this.submittedIp = submittedIp; }
     public String getReceiverEmail() { return receiverEmail; }
     public void setReceiverEmail(String receiverEmail) { this.receiverEmail = receiverEmail; }
     public String getEmailDeliveryStatus() { return emailDeliveryStatus; }

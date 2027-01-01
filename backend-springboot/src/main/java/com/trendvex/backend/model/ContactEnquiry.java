@@ -1,63 +1,52 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "contact_enquiries")
+@Document(collection = "enquiries")
 public class ContactEnquiry {
 
     @Id
-    @Column(length = 36, nullable = false)
     private String id;
 
-    @Column(length = 150, nullable = false)
     private String name;
-
-    @Column(length = 200, nullable = false)
     private String email;
-
-    @Column(length = 150)
     private String company;
 
-    @Column(name = "service_interest", length = 150, nullable = false)
+    @Field("service_interest")
     private String serviceInterest;
 
-    @Column(length = 200)
     private String subject;
-
-    @Column(columnDefinition = "TEXT", nullable = false)
     private String message;
 
-    @Column(name = "receiver_email", length = 200)
+    @Field("receiver_email")
     private String receiverEmail;
 
-    @Column(name = "email_delivery_status", length = 40)
+    @Field("email_delivery_status")
     private String emailDeliveryStatus = "PENDING"; // DELIVERED, FAILED_NOT_CONFIGURED, FAILED_PROVIDER_ERROR
 
-    @Column(name = "email_delivery_detail", columnDefinition = "TEXT")
+    @Field("email_delivery_detail")
     private String emailDeliveryDetail;
 
-    @Column(name = "email_provider_message_id", length = 120)
+    @Field("email_provider_message_id")
     private String emailProviderMessageId;
 
-    @Column(name = "email_notification_pending")
+    @Field("email_notification_pending")
     private Boolean emailNotificationPending = Boolean.FALSE;
 
-    @Column(name = "email_retry_count")
+    @Field("email_retry_count")
     private Integer emailRetryCount = 0;
 
-    @Column(name = "email_next_retry_at")
+    @Field("email_next_retry_at")
     private Instant emailNextRetryAt;
 
-    @Column(name = "submitted_ip", length = 64)
+    @Field("submitted_ip")
     private String submittedIp;
 
-    @Column(name = "created_at", nullable = false)
+    @Field("created_at")
     private Instant createdAt = Instant.now();
 
     public String getId() { return id; }

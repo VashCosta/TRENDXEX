@@ -1,36 +1,35 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 
 /**
  * Stores SHA-256 hash of each opaque session token — never plaintext tokens.
  */
-@Entity
-@Table(name = "user_sessions")
+@Document(collection = "user_sessions")
 public class UserSession {
 
     @Id
-    @Column(name = "token_hash", length = 64, nullable = false)
     private String tokenHash;
 
-    @Column(name = "user_id", length = 36, nullable = false)
+    @Indexed
+    @Field("userId")
     private String userId;
 
-    @Column(name = "user_agent", length = 300)
+    @Field("userAgent")
     private String userAgent;
 
-    @Column(name = "created_at", nullable = false)
+    @Field("createdAt")
     private Instant createdAt = Instant.now();
 
-    @Column(name = "expires_at", nullable = false)
+    @Indexed(expireAfterSeconds = 0)
+    @Field("expiresAt")
     private Instant expiresAt;
 
-    @Column(nullable = false)
     private boolean revoked = false;
 
     public String getTokenHash() { return tokenHash; }

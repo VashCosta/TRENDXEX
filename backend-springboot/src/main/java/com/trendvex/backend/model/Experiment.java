@@ -1,72 +1,33 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "growth_experiments")
+@Document(collection = "growth_experiments")
 public class Experiment {
 
     @Id
-    @Column(length = 40, nullable = false)
     private String id;
-
-    @Column(name = "account_id", length = 150)
     private String accountId;
-
-    @Column(length = 32, nullable = false)
     private String platform;
-
-    @Column(name = "recommendation_id", length = 40)
     private String recommendationId;
-
-    @Column(name = "problem_category", length = 80)
     private String problemCategory;
-
-    @Column(columnDefinition = "TEXT", nullable = false)
     private String problem;
-
-    @Column(name = "supporting_evidence_ids_json", columnDefinition = "TEXT")
     private String supportingEvidenceIdsJson;
-
-    @Column(columnDefinition = "TEXT", nullable = false)
     private String hypothesis;
-
-    @Column(name = "proposed_action", columnDefinition = "TEXT", nullable = false)
     private String proposedAction;
-
-    @Column(name = "baseline_metric", length = 120, nullable = false)
     private String baselineMetric;
-
-    @Column(name = "baseline_value")
     private Double baselineValue;
-
-    @Column(name = "baseline_period", length = 64)
     private String baselinePeriod;
-
-    @Column(name = "measurement_window_days", nullable = false)
     private int measurementWindowDays;
-
-    @Column(name = "primary_success_metric", length = 120, nullable = false)
     private String primarySuccessMetric;
-
-    @Column(name = "secondary_metrics_json", columnDefinition = "TEXT")
     private String secondaryMetricsJson;
-
-    @Column(length = 24, nullable = false)
     private String status = "PLANNED"; // PLANNED, ACTIVE, COMPLETED, CANCELLED
-
-    @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
-
-    @Column(name = "started_at")
     private Instant startedAt;
-
-    @Column(name = "completed_at")
     private Instant completedAt;
 
     public String getId() { return id; }

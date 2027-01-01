@@ -22,7 +22,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -78,10 +77,25 @@ public class IntelligenceReportService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
     public IntelligenceReportResponse runIntelligenceAnalysis(String platformFilter) {
         String runId = "RUN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         Instant startedAt = Instant.now();
+        try {
+            return executeIntelligenceRun(runId, startedAt, platformFilter);
+        } catch (RuntimeException ex) {
+            try {
+                evidenceRepository.deleteByAnalysisRunId(runId);
+                findingRepository.deleteByAnalysisRunId(runId);
+                recommendationRepository.deleteByAnalysisRunId(runId);
+            } catch (Exception cleanupEx) {
+                log.warn("Failed to clean up partial intelligence run {} (errorType={})",
+                        runId, cleanupEx.getClass().getSimpleName());
+            }
+            throw ex;
+        }
+    }
+
+    private IntelligenceReportResponse executeIntelligenceRun(String runId, Instant startedAt, String platformFilter) {
 
         CollectedDataset dataset = collectionService.collect(platformFilter, runId, true);
         DiagnosisBundle bundle = diagnosisService.diagnose(dataset, runId);

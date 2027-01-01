@@ -1,14 +1,11 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "x_manual_research")
+@Document(collection = "x_manual_research")
 public class ManualResearchImport {
 
     @Id
@@ -17,10 +14,8 @@ public class ManualResearchImport {
     private String sourceLabel; // e.g., GROK_MANUAL_IMPORT, USER_NOTE
     private String topic;
 
-    @Column(length = 4000, nullable = false)
     private String summary;
 
-    @Column(length = 2000)
     private String sourceUrlsJson;
 
     private String provenance; // USER_IMPORTED

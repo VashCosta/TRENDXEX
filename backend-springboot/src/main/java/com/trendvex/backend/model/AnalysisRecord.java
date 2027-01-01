@@ -1,81 +1,36 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "analyses")
+@Document(collection = "analyses")
 public class AnalysisRecord {
 
     @Id
-    @Column(length = 36, nullable = false)
     private String id;
-
-    @Column(name = "owner_user_id", length = 36)
     private String ownerUserId;
-
-    @Column(name = "submitted_url", columnDefinition = "TEXT", nullable = false)
     private String submittedUrl;
-
-    @Column(name = "normalized_url", columnDefinition = "TEXT", nullable = false)
     private String normalizedUrl;
-
-    @Column(length = 50, nullable = false)
     private String platform;
-
-    @Column(name = "content_type", length = 50, nullable = false)
     private String contentType;
-
-    @Column(name = "content_id", length = 100)
     private String contentId;
-
-    @Column(columnDefinition = "TEXT")
     private String title;
-
-    @Column(length = 200)
     private String creator;
-
-    @Column(name = "author_url", columnDefinition = "TEXT")
     private String authorUrl;
-
-    @Column(name = "published_at", length = 100)
     private String publishedAt;
-
-    @Column(name = "thumbnail_url", columnDefinition = "TEXT")
     private String thumbnailUrl;
-
-    @Column(columnDefinition = "TEXT")
     private String permalink;
-
-    @Column(name = "retrieval_status", length = 50, nullable = false)
     private String retrievalStatus = "live_success";
-
-    @Column(name = "is_demo", nullable = false)
     private boolean demo = false;
-
-    @Column(name = "metrics_json", columnDefinition = "TEXT")
     private String metricsJson;
-
-    @Column(name = "sentiment_json", columnDefinition = "TEXT")
     private String sentimentJson;
-
-    @Column(name = "content_intelligence_json", columnDefinition = "TEXT")
     private String contentIntelligenceJson;
-
-    @Column(name = "recommendations_json", columnDefinition = "TEXT")
     private String recommendationsJson;
-
-    @Column(name = "transparency_json", columnDefinition = "TEXT")
     private String transparencyJson;
-
-    @Column(name = "raw_data_json", columnDefinition = "TEXT")
     private String rawDataJson;
-
-    @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
     public String getId() {

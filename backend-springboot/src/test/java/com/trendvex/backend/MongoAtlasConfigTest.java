@@ -74,14 +74,32 @@ class MongoAtlasConfigTest {
                 .andExpect(jsonPath("$.connection_state").value("DISCONNECTED"))
                 .andExpect(jsonPath("$.connection_type").value("unset"))
                 .andExpect(jsonPath("$.database").value("trendvex"))
-                .andExpect(jsonPath("$.primary_auth_storage").value("JPA_EXISTING_PRESERVED"))
-                .andExpect(jsonPath("$.migration_performed").value(false))
+                .andExpect(jsonPath("$.primary_auth_storage").value("MONGODB_ATLAS"))
+                .andExpect(jsonPath("$.database_mode").value("MONGODB_ONLY"))
                 .andExpect(jsonPath("$.indexes_defined").value(MongoAtlasConfig.RECOMMENDED_INDEXES.size()));
+
+        mockMvc.perform(post("/api/db/mongo/sync").cookie(adminCookie))
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.synced").value(false))
+                .andExpect(jsonPath("$.status").value("RUNTIME_H2_REMOVED"));
 
         mockMvc.perform(post("/api/db/mongo/verify-rw").cookie(adminCookie))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.verified").value(false))
                 .andExpect(jsonPath("$.status").value("NOT_CONFIGURED"));
+    }
+
+    @Test
+    void testNonTestProfileFailsFastWithoutMongoUri() {
+        org.springframework.mock.env.MockEnvironment prodEnv = new org.springframework.mock.env.MockEnvironment()
+                .withProperty("spring.profiles.active", "production");
+        prodEnv.setActiveProfiles("production");
+        MongoAtlasConfig cfg = new MongoAtlasConfig(prodEnv);
+        ReflectionTestUtils.setField(cfg, "mongoUri", "");
+        ReflectionTestUtils.setField(cfg, "mongoDatabase", "trendvex");
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, cfg::mongoOperations);
+        assertTrue(ex.getMessage().contains("SPRING_DATA_MONGODB_URI"));
     }
 
     private Cookie createSessionCookie(String email, String fullName, String role) {

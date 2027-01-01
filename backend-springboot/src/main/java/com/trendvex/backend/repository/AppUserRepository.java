@@ -1,11 +1,16 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.AppUser;
-import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
-public interface AppUserRepository extends JpaRepository<AppUser, String> {
+public interface AppUserRepository {
+    AppUser save(AppUser entity);
+    Optional<AppUser> findById(String id);
+    List<AppUser> findAll();
+    void deleteAll();
+    long count();
     Optional<AppUser> findByEmailIgnoreCase(String email);
     Optional<AppUser> findByGoogleSub(String googleSub);
     boolean existsByEmailIgnoreCase(String email);

@@ -1,12 +1,13 @@
 package com.trendvex.backend.repository;
 
 import com.trendvex.backend.model.ResearchNote;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
-public interface ResearchNoteRepository extends JpaRepository<ResearchNote, String> {
+public interface ResearchNoteRepository {
+    ResearchNote save(ResearchNote entity);
+    List<ResearchNote> findAll();
+    void deleteAll();
+    long count();
     List<ResearchNote> findTop50ByOrderByRetrievedAtDesc();
 }

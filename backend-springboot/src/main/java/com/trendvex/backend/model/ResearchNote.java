@@ -1,48 +1,25 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "research_notes")
+@Document(collection = "research_notes")
 public class ResearchNote {
 
     @Id
-    @Column(length = 40, nullable = false)
     private String id;
-
-    @Column(length = 64, nullable = false)
     private String category; // CONTENT_GAP, TREND_RELEVANCE, COMPETITOR_PATTERN, ANOMALY, CONTENT_PATTERN, AUDIENCE_CONVERSATION
-
-    @Column(length = 32, nullable = false)
     private String platform;
-
-    @Column(length = 220, nullable = false)
     private String title;
-
-    @Column(columnDefinition = "TEXT", nullable = false)
     private String summary;
-
-    @Column(name = "source_url", columnDefinition = "TEXT")
     private String sourceUrl;
-
-    @Column(name = "published_date", length = 64)
     private String publishedDate;
-
-    @Column(name = "retrieved_at", nullable = false)
     private Instant retrievedAt = Instant.now();
-
-    @Column(name = "external_research", nullable = false)
     private boolean externalResearch;
-
-    @Column(length = 32, nullable = false)
     private String confidence; // HIGH, MEDIUM, LOW
-
-    @Column(columnDefinition = "TEXT")
     private String limitations;
 
     public String getId() { return id; }

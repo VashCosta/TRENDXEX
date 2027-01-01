@@ -1,14 +1,12 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "x_competitors")
+@Document(collection = "x_competitors")
 public class XCompetitor {
 
     @Id
@@ -16,12 +14,11 @@ public class XCompetitor {
 
     private String displayName;
 
-    @Column(length = 500)
     private String notes;
 
     private Instant addedAt;
 
-    @Column(name = "owner_user_id", length = 36)
+    @Indexed
     private String ownerUserId;
 
     public String getHandle() { return handle; }

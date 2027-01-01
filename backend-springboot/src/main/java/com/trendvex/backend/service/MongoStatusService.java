@@ -44,8 +44,8 @@ public class MongoStatusService {
         out.put("configured", configured);
         out.put("connection_type", config.getConnectionScheme());
         out.put("database", config.getDatabaseName());
-        out.put("primary_auth_storage", "JPA_EXISTING_PRESERVED");
-        out.put("migration_performed", false);
+        out.put("primary_auth_storage", "MONGODB_ATLAS");
+        out.put("database_mode", "MONGODB_ONLY");
         out.put("indexes_defined", MongoAtlasConfig.RECOMMENDED_INDEXES.size());
         out.put("indexes", MongoAtlasConfig.RECOMMENDED_INDEXES.stream().map(i -> Map.of(
                 "collection", i.collection(),
@@ -131,6 +131,20 @@ public class MongoStatusService {
             out.put("message", sanitizeError(ex));
         }
         return out;
+    }
+
+    public Map<String, Long> getCollectionCounts() {
+        Map<String, Long> counts = new java.util.TreeMap<>();
+        MongoTemplate mongoTemplate = activeTemplate();
+        if (mongoTemplate == null) return counts;
+        try {
+            for (String name : mongoTemplate.getCollectionNames()) {
+                counts.put(name, mongoTemplate.getDb().getCollection(name).countDocuments());
+            }
+        } catch (Exception ex) {
+            // Best-effort counts without leaking credentials
+        }
+        return counts;
     }
 
     private List<String> listCollectionNamesSafe() {

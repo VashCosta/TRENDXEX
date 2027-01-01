@@ -1,57 +1,28 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "grok_usage_logs")
+@Document(collection = "grok_usage_logs")
 public class GrokUsageLog {
 
     @Id
-    @Column(length = 40, nullable = false)
     private String id;
-
-    @Column(name = "request_hash", length = 64)
     private String requestHash;
-
-    @Column(name = "provider_used", length = 40, nullable = false)
     private String providerUsed; // XAI_GROK, GROQ_COMPAT, DETERMINISTIC_FALLBACK
-
-    @Column(name = "model_used", length = 80, nullable = false)
     private String modelUsed;
-
-    @Column(name = "input_tokens", nullable = false)
     private int inputTokens;
-
-    @Column(name = "output_tokens", nullable = false)
     private int outputTokens;
-
-    @Column(name = "estimated_cost_usd", nullable = false)
     private double estimatedCostUsd;
-
-    @Column(name = "web_search_enabled", nullable = false)
     private boolean webSearchEnabled;
-
-    @Column(name = "x_search_enabled", nullable = false)
     private boolean xSearchEnabled;
-
-    @Column(name = "cache_hit", nullable = false)
     private boolean cacheHit;
-
-    @Column(name = "latency_ms", nullable = false)
     private long latencyMs;
-
-    @Column(length = 32, nullable = false)
     private String status; // SUCCESS, CACHED, FALLBACK, BUDGET_EXCEEDED, RATE_LIMITED, TIMEOUT, ERROR
-
-    @Column(name = "status_note", columnDefinition = "TEXT")
     private String statusNote;
-
-    @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
     public String getId() { return id; }

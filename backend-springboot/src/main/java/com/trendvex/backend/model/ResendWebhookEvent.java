@@ -1,36 +1,32 @@
 package com.trendvex.backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 
 /**
  * Tracks processed Resend webhook event IDs (svix-id) for idempotent handling.
  */
-@Entity
-@Table(name = "resend_webhook_events", indexes = {
-        @Index(name = "idx_rwe_msg_id", columnList = "providerMessageId")
-})
+@Document(collection = "resend_webhook_events")
 public class ResendWebhookEvent {
 
     @Id
-    @Column(length = 128, nullable = false)
     private String svixId;
 
-    @Column(nullable = false, length = 80)
+    @Field("eventType")
     private String eventType;
 
-    @Column(length = 128)
+    @Indexed(sparse = true)
+    @Field("providerMessageId")
     private String providerMessageId;
 
-    @Column(length = 40)
+    @Field("appliedStatus")
     private String appliedStatus;
 
-    @Column(nullable = false)
+    @Field("receivedAt")
     private Instant receivedAt = Instant.now();
 
     public String getSvixId() { return svixId; }
