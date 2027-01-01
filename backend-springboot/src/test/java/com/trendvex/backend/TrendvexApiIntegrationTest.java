@@ -2,14 +2,20 @@ package com.trendvex.backend;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.trendvex.backend.config.TrendvexProperties;
+import com.trendvex.backend.dto.ProviderFetchResult;
 import com.trendvex.backend.model.AppUser;
 import com.trendvex.backend.model.UserSession;
+import com.trendvex.backend.provider.HttpJsonHelper;
+import com.trendvex.backend.provider.YouTubeProvider;
 import com.trendvex.backend.repository.AppUserRepository;
 import com.trendvex.backend.repository.UserSessionRepository;
 import com.trendvex.backend.service.AuthService;
+import com.trendvex.backend.service.XDataService;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -45,6 +51,12 @@ class TrendvexApiIntegrationTest {
 
     @Autowired
     private UserSessionRepository sessionRepo;
+
+    @Autowired
+    private YouTubeProvider youtubeProvider;
+
+    @Autowired
+    private XDataService xDataService;
 
     private Cookie authCookie;
 
@@ -88,11 +100,36 @@ class TrendvexApiIntegrationTest {
         List<String> names = platforms.stream().map(p -> String.valueOf(p.get("platform"))).toList();
         assertTrue(names.containsAll(List.of("youtube", "x")));
         assertFalse(names.contains("instagram"));
+        boolean expectedYtConfigured = youtubeProvider.isConfigured();
+        boolean expectedXConfigured = xDataService.isConfigured();
         for (Map<String, Object> p : platforms) {
-            if ("youtube".equals(p.get("platform")) || "x".equals(p.get("platform"))) {
-                assertEquals(true, p.get("configured"));
+            if ("youtube".equals(p.get("platform"))) {
+                assertEquals(expectedYtConfigured, p.get("configured"));
+                assertEquals(expectedYtConfigured ? "Ready to use" : "Sample view active", p.get("status_message"));
+            } else if ("x".equals(p.get("platform"))) {
+                assertEquals(expectedXConfigured, p.get("configured"));
             }
         }
+    }
+
+    @Test
+    void testMissingYoutubeCredentialsReportUnconfiguredWithoutExternalCalls() {
+        HttpJsonHelper mockHttp = Mockito.mock(HttpJsonHelper.class);
+
+        TrendvexProperties emptyProps = new TrendvexProperties();
+        emptyProps.setYoutubeApiKey("");
+        YouTubeProvider unconfiguredProvider = new YouTubeProvider(emptyProps, mockHttp);
+        assertFalse(unconfiguredProvider.isConfigured());
+
+        ProviderFetchResult fetchResult = unconfiguredProvider.fetchVideoOrShort("dQw4w9WgXcQ");
+        assertFalse(fetchResult.isSuccess());
+        assertEquals("missing_credentials", fetchResult.getStatus());
+
+        TrendvexProperties shortKeyProps = new TrendvexProperties();
+        shortKeyProps.setYoutubeApiKey("12345");
+        assertFalse(new YouTubeProvider(shortKeyProps, mockHttp).isConfigured());
+
+        Mockito.verifyNoInteractions(mockHttp);
     }
 
     @Test
@@ -202,6 +239,9 @@ class TrendvexApiIntegrationTest {
 
     @Test
     void testDashboardAndPlatformEndpoints() throws Exception {
+        boolean expectedYtConfigured = youtubeProvider.isConfigured();
+        boolean expectedXConfigured = xDataService.isConfigured();
+
         mockMvc.perform(get("/api/dashboard/overview"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.integrations").isArray());
@@ -209,12 +249,12 @@ class TrendvexApiIntegrationTest {
         mockMvc.perform(get("/api/youtube/analytics"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.platform").value("youtube"))
-                .andExpect(jsonPath("$.configured").value(true));
+                .andExpect(jsonPath("$.configured").value(expectedYtConfigured));
 
         mockMvc.perform(get("/api/x/analytics"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.platform").value("x"))
-                .andExpect(jsonPath("$.configured").value(true));
+                .andExpect(jsonPath("$.configured").value(expectedXConfigured));
 
         // Without configured transactional email provider, backend saves to DB and honestly reports 202 (never fakes delivery)
         mockMvc.perform(post("/api/contact")
@@ -246,6 +286,7 @@ class TrendvexApiIntegrationTest {
                         .content("{\"handle\":\"@trendvex\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.platform").value("youtube"))
-                .andExpect(jsonPath("$.configured").value(true));
+                .andExpect(jsonPath("$.configured").value(expectedYtConfigured))
+                .andExpect(jsonPath("$.status").value(expectedYtConfigured ? "connected" : "credentials_missing"));
     }
 }
