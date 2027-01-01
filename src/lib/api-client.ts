@@ -4,6 +4,7 @@ export async function proxyFetch(endpoint: string, options?: RequestInit) {
   const url = `${BACKEND_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
   try {
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -13,7 +14,7 @@ export async function proxyFetch(endpoint: string, options?: RequestInit) {
     });
     return res;
   } catch (error) {
-    console.error(`Error connecting to TRENDVEX FastAPI backend at ${url}:`, error);
+    console.error(`Error connecting to TRENDVEX Spring Boot backend at ${url}:`, error);
     throw error;
   }
 }

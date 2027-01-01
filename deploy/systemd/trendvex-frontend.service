@@ -1,0 +1,24 @@
+[Unit]
+Description=TRENDVEX Next.js Production Frontend
+After=network.target trendvex-backend.service
+
+[Service]
+Type=simple
+User=trendvex
+Group=trendvex
+WorkingDirectory=/opt/trendvex
+EnvironmentFile=/etc/trendvex/frontend.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trendvex-frontend
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

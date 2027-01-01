@@ -1,0 +1,23 @@
+[Unit]
+Description=TRENDVEX Spring Boot Backend API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=trendvex
+Group=trendvex
+WorkingDirectory=/opt/trendvex/backend-springboot
+EnvironmentFile=/etc/trendvex/backend.env
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -jar /opt/trendvex/backend-springboot/target/trendvex-backend-1.0.0.jar
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trendvex-backend
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

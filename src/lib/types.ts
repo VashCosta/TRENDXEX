@@ -1,4 +1,4 @@
-export type Platform = 'instagram' | 'tiktok' | 'youtube' | 'facebook';
+export type Platform = 'instagram' | 'tiktok' | 'youtube' | 'facebook' | 'x';
 
 export type ContentFormat = 'reel' | 'carousel' | 'image' | 'video' | 'story';
 
@@ -48,7 +48,7 @@ export interface KPIStats {
   followersGained: number;
   topPost: SocialPost | null;
   postCount: number;
-  
+
   // Previous period comparison (% deltas)
   reachDelta: number;
   impressionsDelta: number;

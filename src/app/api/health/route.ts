@@ -15,7 +15,7 @@ export async function GET() {
       {
         status: 'degraded',
         frontend: 'Next.js App Router (Online)',
-        backend: 'FastAPI Offline or Connecting (Port 8000)'
+        backend: 'Spring Boot Offline or Connecting (Port 8000)'
       },
       { status: 200 }
     );

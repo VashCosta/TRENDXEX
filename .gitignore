@@ -29,10 +29,14 @@ venv/
 .env*.local
 .env
 !.env.example
-backend/.env
-!backend/.env.example
-frontend/.env
-!frontend/.env.example
+!.env.production.example
+backend-springboot/.env
+!backend-springboot/.env.example
+
+# Local runtime DBs & caches
+trendvex.db
+backend-springboot/data/
+tsconfig.tsbuildinfo
 
 # Misc
 .DS_Store

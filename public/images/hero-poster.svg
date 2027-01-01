@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g1" cx="20%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.85" />
+      <stop offset="45%" stop-color="#6D28D9" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#091128" stop-opacity="1" />
+    </radialGradient>
+    <radialGradient id="g2" cx="80%" cy="70%" r="60%">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.6" />
+      <stop offset="50%" stop-color="#06B6D4" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#091128" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="g3" cx="55%" cy="18%" r="45%">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#091128" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="#091128" />
+  <rect width="1920" height="1080" fill="url(#g1)" />
+  <rect width="1920" height="1080" fill="url(#g2)" />
+  <rect width="1920" height="1080" fill="url(#g3)" />
+  <g stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1.5" fill="none">
+    <circle cx="960" cy="540" r="220" />
+    <circle cx="960" cy="540" r="360" stroke="#A78BFA" stroke-opacity="0.16" />
+    <circle cx="960" cy="540" r="510" stroke="#FB7185" stroke-opacity="0.12" />
+  </g>
+</svg>

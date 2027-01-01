@@ -1,322 +1,260 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Settings,
-  ShieldCheck,
-  Key,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  Server,
-  Database,
-  Lock,
-  Save,
   RefreshCw,
-  Cpu,
-  Globe,
-  Radio,
-  EyeOff
+  Server,
+  Info,
 } from 'lucide-react';
-import { YouTubeIcon, InstagramGradientIcon, GoogleIcon, XIcon } from '@/components/trendvex/PlatformIcons';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { useWorkspace } from '@/components/layout/WorkspaceContext';
+import { YouTubeIcon, XIcon } from '@/components/trendvex/PlatformIcons';
 import { PlatformStatus } from '@/types/trendvex';
+import { SystemStatus } from '@/lib/supabase/status';
 
 export default function SettingsPage() {
+  const { notify, refresh: refreshWorkspace } = useWorkspace();
   const [platforms, setPlatforms] = useState<PlatformStatus[]>([]);
-  const [backendHealth, setBackendHealth] = useState<any>(null);
+  const [backendHealthy, setBackendHealthy] = useState<boolean | null>(null);
+  const [backendInfo, setBackendInfo] = useState<string>('');
+  const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
   const [loading, setLoading] = useState(true);
-  const [savedMsg, setSavedMsg] = useState(false);
+  const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
+  const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [syncNotice, setSyncNotice] = useState<{ msg: string; ok: boolean } | null>(null);
 
-  // User preference state
-  const [prefFormula, setPrefFormula] = useState('views');
-  const [prefFormat, setPrefFormat] = useState('csv');
-
-  const checkStatus = async () => {
+  const fetchStatuses = useCallback(async () => {
     setLoading(true);
     try {
-      const [platRes, healthRes] = await Promise.all([
-        fetch('/api/platforms'),
-        fetch('/api/health')
+      const [platRes, healthRes, quotaRes] = await Promise.all([
+        fetch('/api/platforms', { cache: 'no-store' }),
+        fetch('/api/health', { cache: 'no-store' }),
+        fetch('/api/ai/quota', { cache: 'no-store' }),
       ]);
 
       if (platRes.ok) {
         const pData = await platRes.json();
-        setPlatforms(pData);
+        if (Array.isArray(pData)) setPlatforms(pData);
       }
+
       if (healthRes.ok) {
         const hData = await healthRes.json();
-        setBackendHealth(hData);
+        const isHealthy = hData.status === 'healthy';
+        setBackendHealthy(isHealthy);
+        setBackendInfo(
+          typeof hData.backend === 'object' && hData.backend?.service
+            ? `${hData.backend.service} (${hData.backend.version || 'v1'})`
+            : String(hData.backend || '')
+        );
       } else {
-        setBackendHealth(null);
+        setBackendHealthy(false);
       }
+
+      if (quotaRes.ok) {
+        const qData = await quotaRes.json();
+        if (qData.status) setSystemStatus(qData.status);
+      }
+      setLastChecked(new Date().toISOString());
     } catch {
-      setBackendHealth(null);
+      setBackendHealthy(false);
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    checkStatus();
   }, []);
 
-  const handleSavePreferences = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavedMsg(true);
-    setTimeout(() => setSavedMsg(false), 2500);
-  };
+  useEffect(() => {
+    fetchStatuses();
+  }, [fetchStatuses]);
 
-  const getPlatformIcon = (platform: string) => {
-    switch (platform) {
-      case 'youtube':
-        return <YouTubeIcon className="w-5 h-5 text-red-500" />;
-      case 'instagram':
-        return <InstagramGradientIcon className="w-5 h-5" />;
-      case 'google':
-        return <GoogleIcon className="w-5 h-5" />;
-      case 'x':
-        return <XIcon className="w-5 h-5 text-sky-400" />;
-      default:
-        return <Key className="w-5 h-5 text-zinc-400" />;
+  const handleVerifyIntegration = async (platform: string) => {
+    setConnectingPlatform(platform);
+    try {
+      const res = await fetch(`/api/integrations/${platform}/connect`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      const ok = Boolean(data.configured);
+      setSyncNotice({
+        msg: data.message || `${platform.toUpperCase()} status verified.`,
+        ok,
+      });
+      notify(
+        data.message || `${platform.toUpperCase()} check completed.`,
+        ok ? 'success' : 'info'
+      );
+      await fetchStatuses();
+      await refreshWorkspace(true);
+    } catch {
+      setSyncNotice({ msg: `Unable to reach /api/integrations/${platform}/connect.`, ok: false });
+      notify('Integration verification request failed.', 'error');
+    } finally {
+      setConnectingPlatform(null);
     }
   };
 
-  const getMaskedToken = (platform: string) => {
-    switch (platform) {
-      case 'youtube':
-        return 'yt_live_••••••••••••••••••••••••••••••••';
-      case 'instagram':
-        return 'meta_ea_••••••••••••••••••••••••••••••••';
-      case 'x':
-        return 'x_bearer_••••••••••••••••••••••••••••••••';
-      default:
-        return 'auth_sec_••••••••••••••••••••••••••••••••';
-    }
+  const getIcon = (platform: string) => {
+    if (platform === 'youtube') return <YouTubeIcon className="w-5 h-5 text-red-500" />;
+    if (platform === 'x') return <XIcon className="w-5 h-5 text-[#5B8CFF]" />;
+    return null;
   };
 
   return (
     <AppLayout
-      title="System Status & Security Governance"
-      subtitle="Encrypted credential vaults, zero-trust token isolation, and real-time social platform gateway health"
+      title="Settings & Integrations"
+      subtitle="Java Spring Boot health, platform credentials verification, and workspace preferences"
+      hideGlobalFilters
       actions={
         <button
-          onClick={checkStatus}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:text-white text-zinc-400 text-xs font-semibold transition-colors cursor-pointer"
+          type="button"
+          onClick={fetchStatuses}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111B2E] border border-[#5B8CFF]/20 hover:border-[#5B8CFF]/45 text-xs font-medium text-[#F8FAFC] cursor-pointer disabled:opacity-50 transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh Status</span>
+          <RefreshCw className={`w-3.5 h-3.5 text-[#36D6D0] ${loading ? 'animate-spin' : ''}`} />
+          <span className="hidden sm:inline">Check Status</span>
         </button>
       }
     >
-      {/* Enterprise Security Architecture Banner */}
-      <div className="p-5 rounded-2xl bg-[#111119]/90 border border-emerald-500/20 text-xs flex items-start gap-3.5 shadow-xl shadow-black/50">
-        <div className="p-2 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 shrink-0 mt-0.5">
-          <ShieldCheck className="w-5 h-5" />
-        </div>
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-white text-sm">Enterprise Zero-Trust Token Enclave</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
-              AES-256 GCM
-            </span>
+      {/* Backend & Sync Summary */}
+      <div className="saas-card p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#080B14] border border-[#5B8CFF]/25 flex items-center justify-center">
+            <Server className="w-4 h-4 text-[#5B8CFF]" />
           </div>
-          <p className="text-zinc-400 leading-relaxed font-sans">
-            All upstream provider secrets, API credentials, and LLM orchestration keys operate strictly inside isolated
-            server-side hardware vaults. Client-side browser inspection is strictly air-gapped with zero token leakage.
-          </p>
-        </div>
-      </div>
-
-      {/* Infrastructure & Intelligence Health Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Core Intelligence Engine */}
-        <div className="p-5 rounded-2xl bg-[#111119]/90 border border-[#1e1e2d] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-              <Server className="w-4 h-4 text-violet-400" />
-              Core Intelligence Engine
-            </span>
-            {backendHealth ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
-                <CheckCircle2 className="w-3 h-3" /> Operational
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
-                <AlertTriangle className="w-3 h-3" /> Connecting
-              </span>
-            )}
-          </div>
-          <div className="text-xs text-zinc-400 space-y-1 font-mono">
-            <div>Architecture: <span className="text-zinc-200">Asynchronous Microservice</span></div>
-            <div>Gateway Security: <span className="text-emerald-400 font-semibold">Protected TLS 1.3</span></div>
-          </div>
-        </div>
-
-        {/* AI Reasoning Gateway */}
-        <div className="p-5 rounded-2xl bg-[#111119]/90 border border-[#1e1e2d] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-blue-400" />
-              Gemini 2.5 Flash Engine
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
-              <CheckCircle2 className="w-3 h-3" /> Active
-            </span>
-          </div>
-          <div className="text-xs text-zinc-400 space-y-1 font-mono">
-            <div>Model: <span className="text-zinc-200">Gemini 2.5 Flash</span></div>
-            <div>Enforcement: <span className="text-blue-400 font-semibold">Strict JSON Schema</span></div>
-          </div>
-        </div>
-
-        {/* Encrypted Relational Vault */}
-        <div className="p-5 rounded-2xl bg-[#111119]/90 border border-[#1e1e2d] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-              <Database className="w-4 h-4 text-emerald-400" />
-              Auditable Data Vault
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
-              <CheckCircle2 className="w-3 h-3" /> Synced
-            </span>
-          </div>
-          <div className="text-xs text-zinc-400 space-y-1 font-mono">
-            <div>Retention: <span className="text-zinc-200">Full Audit History</span></div>
-            <div>Integrity: <span className="text-emerald-400 font-semibold">Encrypted at Rest</span></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Official Platform Gateway Tiers with Masked Credentials */}
-      <div className="p-6 rounded-2xl bg-[#111119]/90 border border-[#1e1e2d] space-y-6">
-        <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Key className="w-4 h-4 text-red-500" />
-            <span>Authorized Social Platform Gateways</span>
-          </h3>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            Cryptographically masked connection status for authorized developer API gateways.
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          {platforms.map((p) => (
-            <div
-              key={p.platform}
-              className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
-              <div className="flex items-start gap-3.5">
-                <div className="p-2.5 rounded-xl bg-black/60 border border-zinc-800 shrink-0 mt-0.5">
-                  {getPlatformIcon(p.platform)}
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-sm">{p.display_name}</span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-[10px] font-semibold text-emerald-300 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> Gateway Verified
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-400">
-                    <span className="text-zinc-300 font-semibold">Access Permissions: </span>
-                    {p.required_permissions}
-                  </p>
-                  <div className="text-[11px] text-zinc-400 font-mono flex items-center gap-2 pt-1">
-                    <span>Supported Content:</span>
-                    <span className="text-zinc-300 font-semibold">
-                      {p.supported_content_types.join(', ')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Masked Enterprise Credential Vault Card */}
-              <div className="p-3 rounded-xl bg-black/50 border border-zinc-800 text-left md:text-right shrink-0 space-y-1">
-                <span className="text-[10px] text-zinc-400 font-mono uppercase tracking-wider flex items-center md:justify-end gap-1">
-                  <Lock className="w-3 h-3 text-emerald-400" />
-                  <span>Encrypted Token Vault</span>
-                </span>
-                <div className="flex items-center md:justify-end gap-1.5 font-mono text-xs text-zinc-300 font-bold">
-                  <EyeOff className="w-3 h-3 text-zinc-500" />
-                  <span>{getMaskedToken(p.platform)}</span>
-                </div>
-                <span className="text-[10px] text-emerald-400 font-mono block">
-                  Vault Status: Operational
-                </span>
-              </div>
+          <div>
+            <div className="text-sm font-semibold text-[#F8FAFC]">Java Spring Boot API Backend</div>
+            <div className="text-xs text-[#94A3B8]">
+              {backendHealthy === null
+                ? 'Checking connection...'
+                : backendHealthy
+                ? `Connected — ${backendInfo}`
+                : 'Backend unreachable on configured API URL'}
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* User Preferences Form */}
-      <form
-        onSubmit={handleSavePreferences}
-        className="p-6 rounded-2xl bg-[#111119]/90 border border-[#1e1e2d] space-y-5"
-      >
-        <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Settings className="w-4 h-4 text-violet-400" />
-            <span>Analysis &amp; Reporting Preferences</span>
-          </h3>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            Configure how metrics are aggregated and exported on your device.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          {/* Engagement Rate Baseline */}
-          <div className="space-y-1.5">
-            <label className="font-semibold text-zinc-200 block">
-              Engagement Rate Denominator
-            </label>
-            <select
-              value={prefFormula}
-              onChange={(e) => setPrefFormula(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-red-500/50 cursor-pointer"
-            >
-              <option value="views">Unique Views / Impressions (Recommended)</option>
-              <option value="interactions">Total Interactions / Baseline</option>
-            </select>
-            <span className="text-[11px] text-zinc-400 block leading-tight">
-              Calculates interaction resonance per unique audience member.
-            </span>
-          </div>
-
-          {/* Default Export Format */}
-          <div className="space-y-1.5">
-            <label className="font-semibold text-zinc-200 block">
-              Default Download Format
-            </label>
-            <select
-              value={prefFormat}
-              onChange={(e) => setPrefFormat(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-red-500/50 cursor-pointer"
-            >
-              <option value="csv">CSV Spreadsheet (Auditable Data Rows)</option>
-              <option value="pdf">PDF Document (Formatted Intelligence Summary)</option>
-            </select>
-            <span className="text-[11px] text-zinc-400 block leading-tight">
-              One-click download button preference.
-            </span>
           </div>
         </div>
 
-        <div className="pt-2 flex items-center justify-between">
-          <button
-            type="submit"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-500 text-white font-semibold text-xs transition-all shadow-md shadow-red-950/40 hover:scale-[1.02] cursor-pointer"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Preferences</span>
-          </button>
-          {savedMsg && (
-            <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1 animate-fadeIn">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Preferences saved
+        <div className="flex items-center gap-3 text-xs">
+          {lastChecked && (
+            <span className="text-[#94A3B8] font-mono">
+              Checked {new Date(lastChecked).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           )}
+          <span
+            className={`px-2.5 py-1 rounded-lg font-medium ${
+              backendHealthy
+                ? 'bg-[#36D6D0]/10 border border-[#36D6D0]/30 text-[#36D6D0]'
+                : 'bg-red-500/10 border border-red-500/30 text-red-300'
+            }`}
+          >
+            {backendHealthy ? 'Online' : backendHealthy === false ? 'Offline' : 'Checking'}
+          </span>
         </div>
-      </form>
+      </div>
+
+      {/* Social Platform Integrations */}
+      <div className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-[#F8FAFC]">Connected Platforms</h2>
+          <p className="text-xs text-[#94A3B8]">
+            Connection credentials are managed securely on the server and are never exposed in the browser.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {platforms.length > 0 ? (
+            platforms.map((p) => (
+              <div key={p.platform} className="saas-card p-5 flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-xl bg-[#080B14] border border-[#5B8CFF]/20">
+                        {getIcon(p.platform)}
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-[#F8FAFC]">{p.display_name}</div>
+                        <div className="text-[11px] text-[#94A3B8] capitalize">
+                          {p.supported_content_types.join(', ')}
+                        </div>
+                      </div>
+                    </div>
+                    {p.configured ? (
+                      <CheckCircle2 className="w-4 h-4 text-[#36D6D0] shrink-0" aria-label="Configured" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-[#94A3B8] shrink-0" aria-label="Not configured" />
+                    )}
+                  </div>
+
+                  <div className="text-xs text-[#F8FAFC]">
+                    {p.configured ? 'Connected and active' : 'Unavailable — sample preview active'}
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-[#080B14] border border-[#5B8CFF]/15 text-[11px] text-[#94A3B8]">
+                    <strong className="text-[#F8FAFC]">Access:</strong> Public content &amp; analytics summary
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#5B8CFF]/15 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleVerifyIntegration(p.platform)}
+                    disabled={connectingPlatform === p.platform}
+                    className="px-3 py-1.5 rounded-lg bg-[#080B14] border border-[#5B8CFF]/25 hover:border-[#36D6D0]/50 text-[11px] font-medium text-[#F8FAFC] cursor-pointer disabled:opacity-50 transition-colors"
+                  >
+                    {connectingPlatform === p.platform ? 'Verifying...' : 'Verify Gateway'}
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="md:col-span-3 saas-card p-6 text-xs text-[#94A3B8]">
+              {loading ? 'Loading platform integration status...' : 'Platform status unavailable while backend is offline.'}
+            </div>
+          )}
+        </div>
+
+        {syncNotice && (
+          <div
+            className={`p-3 rounded-xl text-xs border ${
+              syncNotice.ok
+                ? 'bg-[#36D6D0]/10 border-[#36D6D0]/30 text-[#36D6D0]'
+                : 'bg-amber-950/30 border-amber-500/30 text-amber-200'
+            }`}
+          >
+            {syncNotice.msg}
+          </div>
+        )}
+      </div>
+
+      {/* AI & Database Providers */}
+      {systemStatus && (
+        <div className="saas-card p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#F8FAFC]">Workspace Services</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-[#080B14] border border-[#5B8CFF]/15 flex items-center justify-between">
+              <span className="text-[#94A3B8]">AI Analysis Engine</span>
+              <span className={systemStatus.openAiConfigured || systemStatus.geminiConfigured ? 'text-[#36D6D0]' : 'text-[#94A3B8]'}>
+                {systemStatus.openAiConfigured || systemStatus.geminiConfigured ? 'Active' : 'Standard Mode'}
+              </span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#080B14] border border-[#5B8CFF]/15 flex items-center justify-between">
+              <span className="text-[#94A3B8]">Content Intelligence</span>
+              <span className="text-[#36D6D0]">Active</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#080B14] border border-[#5B8CFF]/15 flex items-center justify-between">
+              <span className="text-[#94A3B8]">Account Storage</span>
+              <span className="text-[#36D6D0]">Persistent</span>
+            </div>
+          </div>
+          <p className="text-[11px] text-[#94A3B8] flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 text-[#5B8CFF]" />
+            <span>Your saved analyses and reports are stored securely per account.</span>
+          </p>
+        </div>
+      )}
     </AppLayout>
   );
 }

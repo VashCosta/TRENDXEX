@@ -1,0 +1,10 @@
+# Build & IDE
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local environment & database
+.env
+data/
+*.db
+*.mv.db
+*.trace.db

@@ -8,8 +8,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: true, detail: 'URL is required.' }, { status: 400 });
     }
 
+    const cookie = req.headers.get('cookie');
     const res = await proxyFetch('/api/analyze-url', {
       method: 'POST',
+      headers: cookie ? { Cookie: cookie } : undefined,
       body: JSON.stringify({ url: body.url.trim() })
     });
 
@@ -19,7 +21,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: true,
-        detail: `Failed to connect to TRENDVEX FastAPI backend. Ensure the backend server is running on port 8000: (python -m uvicorn app.main:app --port 8000)`
+        detail: `Failed to connect to TRENDVEX Spring Boot backend. Ensure the Java backend server is running on port 8000 (mvn spring-boot:run).`
       },
       { status: 503 }
     );

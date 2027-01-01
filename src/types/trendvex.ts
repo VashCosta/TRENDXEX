@@ -4,6 +4,7 @@ export type ContentType = 'video' | 'short' | 'channel' | 'post' | 'reel' | 'pro
 
 export type RetrievalStatus = 
   | 'live_success' 
+  | 'public_oembed'
   | 'permission_required' 
   | 'missing_credentials' 
   | 'api_failure' 
@@ -22,6 +23,9 @@ export interface MetricsData {
   engagement_rate?: number | null;
   engagement_formula?: string;
   duration_seconds?: number | null;
+  word_count?: number | null;
+  hashtag_count?: number | null;
+  mention_count?: number | null;
 }
 
 export interface SentimentBreakdown {

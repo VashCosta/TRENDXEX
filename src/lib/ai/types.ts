@@ -3,7 +3,7 @@ import { ContentFormat, Platform } from '../types';
 
 export const InsightRequestSchema = z.object({
   dateRange: z.enum(['7d', '14d', '30d', '90d', 'all']).default('30d'),
-  platform: z.enum(['all', 'instagram', 'tiktok', 'youtube', 'facebook']).default('all'),
+  platform: z.enum(['all', 'instagram', 'tiktok', 'youtube', 'facebook', 'x']).default('all'),
   totalReach: z.number().nonnegative(),
   totalImpressions: z.number().nonnegative(),
   totalInteractions: z.number().nonnegative(),
@@ -22,7 +22,7 @@ export const InsightRequestSchema = z.object({
 export type InsightRequest = z.infer<typeof InsightRequestSchema>;
 
 export const ContentPlannerRequestSchema = z.object({
-  platform: z.enum(['instagram', 'tiktok', 'youtube', 'facebook']).default('instagram'),
+  platform: z.enum(['instagram', 'tiktok', 'youtube', 'facebook', 'x']).default('youtube'),
   format: z.enum(['reel', 'carousel', 'image', 'video', 'story']).default('reel'),
   topic: z.string().min(3).max(300),
   targetAudience: z.string().min(3).max(300),

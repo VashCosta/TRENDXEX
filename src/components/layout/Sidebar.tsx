@@ -4,108 +4,156 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Compass,
   LayoutDashboard,
-  History,
-  Settings,
-  Sparkles,
-  ExternalLink,
-  ShieldCheck,
-  Zap,
-  Flame,
-  ArrowUpRight
+  PenTool,
+  CalendarDays,
+  FileText,
+  ArrowLeft,
+  User,
 } from 'lucide-react';
 
 interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
+interface NavItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  matchPrefixes?: string[];
+  section: 'workspace' | 'account';
+  accent: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    name: 'Results',
+    href: '/dashboard',
+    icon: LayoutDashboard,
+    matchPrefixes: ['/dashboard', '/analysis', '/content-performance', '/analytics'],
+    section: 'workspace',
+    accent: 'text-cyan-600',
+  },
+  {
+    name: 'Content Writing',
+    href: '/content-studio',
+    icon: PenTool,
+    matchPrefixes: ['/content-studio'],
+    section: 'workspace',
+    accent: 'text-violet-600',
+  },
+  {
+    name: 'Content Calendar',
+    href: '/content-planner',
+    icon: CalendarDays,
+    matchPrefixes: ['/content-planner'],
+    section: 'workspace',
+    accent: 'text-pink-600',
+  },
+  {
+    name: 'Reports',
+    href: '/reports',
+    icon: FileText,
+    matchPrefixes: ['/reports', '/history'],
+    section: 'workspace',
+    accent: 'text-amber-600',
+  },
+  {
+    name: 'Account',
+    href: '/account',
+    icon: User,
+    matchPrefixes: ['/account'],
+    section: 'account',
+    accent: 'text-emerald-600',
+  },
+];
+
 export function Sidebar({ onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
 
-  const navItems = [
-    { name: 'Analyze Link', href: '/', icon: Compass },
-    { name: 'Workspace', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Analysis History', href: '/history', icon: History },
-    { name: 'API & Settings', href: '/settings', icon: Settings },
-  ];
+  const renderGroup = (label: string, section: NavItem['section']) => (
+    <div className="space-y-1">
+      <div className="px-3 pt-4 pb-1 text-[10px] font-bold text-black uppercase tracking-[0.14em]">
+        {label}
+      </div>
+      {NAV_ITEMS.filter((i) => i.section === section).map((item) => {
+        const Icon = item.icon;
+        const prefixes = item.matchPrefixes || [item.href];
+        const isActive = prefixes.some(
+          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+        );
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onCloseMobile}
+            aria-current={isActive ? 'page' : undefined}
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-300 ${
+              isActive
+                ? 'dash-rainbow-active text-white scale-[1.02]'
+                : 'dash-rainbow-nav text-black hover:text-black'
+            }`}
+          >
+            <Icon
+              className={`w-4 h-4 shrink-0 ${
+                isActive ? 'text-white' : item.accent
+              }`}
+            />
+            <span className="truncate">{item.name}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <aside className="w-64 bg-[#0a0a0f] border-r border-[#1e1e28] flex flex-col h-full shrink-0 select-none">
+    <aside className="w-full md:w-56 lg:w-64 bg-white/95 backdrop-blur-xl border-r border-slate-200/80 shadow-[8px_0_28px_-18px_rgba(15,23,42,0.14)] flex flex-col h-full shrink-0 select-none relative">
+      {/* Rainbow top accent hairline */}
+      <div className="h-[3px] w-full bg-gradient-to-r from-cyan-400 via-indigo-500 via-pink-500 to-amber-400 shrink-0" />
+
       {/* Brand Header */}
-      <div className="h-18 px-5 border-b border-[#1e1e28] flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group" onClick={onCloseMobile}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 via-rose-500 to-violet-600 flex items-center justify-center shadow-lg shadow-red-950/50 group-hover:scale-105 transition-transform duration-200">
-            <Zap className="w-5 h-5 text-white fill-white" />
-          </div>
+      <div className="h-16 px-5 border-b border-slate-200/70 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5 group" onClick={onCloseMobile}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/trendvex-icon.png"
+            alt="TRENDVEX"
+            className="w-9 h-auto object-contain drop-shadow-[0_4px_12px_rgba(79,91,213,0.35)] transition-transform group-hover:scale-105"
+          />
           <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="font-black tracking-wider text-white text-lg">TREND<span className="text-red-500">VEX</span></span>
-            </div>
-            <span className="text-[10px] text-zinc-400 font-medium tracking-tight">Decode the Trend.</span>
+            <span className="font-extrabold tracking-[0.14em] text-black text-sm leading-none">
+              TREND<span className="dash-rainbow-text">VEX</span>
+            </span>
+            <span className="text-[11px] text-black font-bold mt-1">
+              Workspace
+            </span>
           </div>
         </Link>
       </div>
 
-      {/* Platform Support Pills */}
-      <div className="px-4 py-3 bg-[#111118]/80 border-b border-[#1e1e28]/70 flex items-center justify-between text-[11px] text-zinc-400">
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Engines Ready
-        </span>
-        <div className="flex items-center gap-1 text-[10px] font-semibold text-zinc-300">
-          <span className="px-1.5 py-0.5 rounded bg-zinc-800/80 border border-zinc-700/50">YT</span>
-          <span className="px-1.5 py-0.5 rounded bg-zinc-800/80 border border-zinc-700/50">IG</span>
-          <span className="px-1.5 py-0.5 rounded bg-zinc-800/80 border border-zinc-700/50">X</span>
-        </div>
-      </div>
-
-      {/* Main Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
-        <div className="px-3 pb-1 text-[10px] font-bold text-zinc-300 uppercase tracking-wider">
-          Platform Navigation
-        </div>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onCloseMobile}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group ${
-                isActive
-                  ? 'bg-gradient-to-r from-red-950/60 via-red-900/30 to-zinc-900/60 text-white border border-red-500/30 shadow-md shadow-red-950/20'
-                  : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
-              }`}
-            >
-              <Icon
-                className={`w-4 h-4 transition-colors ${
-                  isActive ? 'text-red-400' : 'text-zinc-500 group-hover:text-zinc-300'
-                }`}
-              />
-              <span className="flex-1">{item.name}</span>
-            </Link>
-          );
-        })}
+      {/* Focused 5-Item Navigation */}
+      <nav className="flex-1 px-3 py-2 overflow-y-auto space-y-1" aria-label="Workspace navigation">
+        {renderGroup('Workspace', 'workspace')}
+        {renderGroup('Account', 'account')}
       </nav>
 
-      {/* Grounded Truth Callout */}
-      <div className="p-3 mx-3 mb-4 rounded-xl bg-gradient-to-br from-zinc-900/90 to-[#12121c] border border-[#272738] text-xs">
-        <div className="flex items-center gap-1.5 text-zinc-300 font-semibold mb-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-red-400" />
-          <span>No Fabricated Data</span>
-        </div>
-        <p className="text-[11px] text-zinc-400 leading-relaxed">
-          TRENDVEX computes metrics strictly from authorized API payloads. Missing fields remain undisclosed with full formula transparency.
-        </p>
-      </div>
-
-      {/* Footer Info */}
-      <div className="p-4 border-t border-[#1e1e28] flex items-center justify-between text-xs text-zinc-300">
-        <span className="font-mono">v1.0.0-prod</span>
-        <span className="text-zinc-400">FastAPI &bull; Next.js</span>
+      {/* Footer Link */}
+      <div className="p-3 border-t border-slate-200/70">
+        <Link
+          href="/"
+          onClick={onCloseMobile}
+          className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-700 hover:bg-white/90 transition-all"
+        >
+          <span className="flex items-center gap-2">
+            <ArrowLeft className="w-3.5 h-3.5 text-cyan-600" />
+            <span>Main Website</span>
+          </span>
+          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-600 font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Live
+          </span>
+        </Link>
       </div>
     </aside>
   );
