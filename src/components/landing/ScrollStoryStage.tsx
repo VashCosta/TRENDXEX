@@ -262,7 +262,7 @@ export function ScrollStoryStage({
     >
       {/* Layer 1–6: Sticky Full-Viewport Cinematic Stage over fixed continuous video */}
       <div
-        className={`${compactStaticHero ? 'relative pt-24 pb-10 sm:py-28' : 'sticky top-0 h-screen'} w-full overflow-hidden`}
+        className={`${compactStaticHero ? 'relative pt-24 pb-8 min-h-[100svh] flex items-center sm:py-28' : 'sticky top-0 h-screen'} w-full overflow-hidden`}
       >
         {/* LAYER 2: Colour Grading Layer */}
         <div
@@ -300,14 +300,14 @@ export function ScrollStoryStage({
                 : `translate3d(calc(var(--hero-mx, 0) * -6px), calc(${-progress * 70}px + var(--hero-my, 0) * -5px), 0) scale(${lerp(1, 0.95, clamp01(progress / 0.34))})`,
             }}
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full hdr-glass text-xs font-medium text-cyan-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+              <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-center lg:text-left">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full hdr-glass text-[11px] sm:text-xs font-medium text-cyan-200">
                   <span className="w-2 h-2 rounded-full bg-cyan-300 animate-pulse" />
                   <span>AI-Powered Social Media Intelligence</span>
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-extrabold tracking-tight leading-[1.05] text-white drop-shadow-[0_6px_30px_rgba(15,23,42,0.55)]">
+                <h1 className="text-[30px] sm:text-5xl lg:text-6xl xl:text-[64px] font-extrabold tracking-tight leading-[1.06] text-white drop-shadow-[0_6px_30px_rgba(15,23,42,0.55)]">
                   SEE THE TRENDS
                   <br />
                   BEFORE THEY
@@ -315,45 +315,45 @@ export function ScrollStoryStage({
                   <span className="hdr-gradient-text">SHAPE TOMORROW</span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-100/90 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                <p className="text-sm sm:text-lg text-slate-100/90 max-w-xl mx-auto lg:mx-0 leading-relaxed">
                   Understand your social performance, uncover valuable insights and make smarter decisions with TRENDVEX.
                 </p>
 
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
                   <button
                     type="button"
                     onClick={() => (onAnalyseContent ? onAnalyseContent() : document.getElementById('analyse-workspace')?.scrollIntoView({ behavior: 'smooth' }))}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-semibold tracking-wide shadow-[0_12px_32px_-8px_rgba(56,189,248,0.65)] transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-semibold tracking-wide shadow-[0_12px_32px_-8px_rgba(56,189,248,0.65)] transition-all cursor-pointer"
                   >
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>Analyse your Content</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => (onExploreServices ? onExploreServices() : document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }))}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-semibold tracking-wide shadow-[0_12px_32px_-8px_rgba(139,92,246,0.65)] transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-semibold tracking-wide shadow-[0_12px_32px_-8px_rgba(139,92,246,0.65)] transition-all cursor-pointer"
                   >
                     <span>Explore Our Services</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => (onDiscoverTrendvex ? onDiscoverTrendvex() : document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }))}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl hdr-glass hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-xl hdr-glass hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
                   >
-                    <Compass className="w-4 h-4 text-cyan-300" />
+                    <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-300" />
                     <span>Discover TRENDVEX</span>
                   </button>
                 </div>
               </div>
 
               {/* Floating Connected Signal Network (YouTube ↔ TRENDVEX Signal Core ↔ X) */}
-              <div className="lg:col-span-5 relative hidden sm:block">
-                <div className="relative h-[420px] w-full max-w-[460px] mx-auto">
+              <div className="lg:col-span-5 relative">
+                <div className="relative h-[265px] sm:h-[380px] lg:h-[420px] w-full max-w-[330px] sm:max-w-[440px] lg:max-w-[460px] mx-auto">
                   {/* Multi-layer HDR Ambient Luminous Halo */}
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-gradient-to-tr from-cyan-400/28 via-violet-500/28 to-pink-500/26 blur-3xl hdr-core-halo pointer-events-none" />
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-52 h-52 rounded-full border border-cyan-300/25 pointer-events-none" />
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full border border-violet-300/15 border-dashed pointer-events-none" />
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-52 h-52 sm:w-80 sm:h-80 rounded-full bg-gradient-to-tr from-cyan-400/28 via-violet-500/28 to-pink-500/26 blur-3xl hdr-core-halo pointer-events-none" />
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 sm:w-52 sm:h-52 rounded-full border border-cyan-300/25 pointer-events-none" />
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-72 sm:h-72 rounded-full border border-violet-300/15 border-dashed pointer-events-none" />
 
                   {/* Animated HDR SVG Signal Connectors linking YouTube ↔ Signal Core ↔ X */}
                   <svg
@@ -459,19 +459,19 @@ export function ScrollStoryStage({
                   {/* Node 1: YouTube Analytics (interactive pearl-white HDR card) */}
                   <a
                     href="/youtube"
-                    className="absolute top-3 left-0 signin-pearl-card hdr-node-card rounded-2xl px-4 py-3 flex items-center gap-3 z-20 group transform-gpu"
+                    className="absolute top-1 left-0 sm:top-3 signin-pearl-card hdr-node-card rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 z-20 group transform-gpu"
                     style={{ transform: 'translate3d(calc(var(--hero-mx, 0) * 7px), calc(var(--hero-my, 0) * 5px), 0)' }}
                     aria-label="Open YouTube Analytics"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-white shadow-[0_6px_18px_-4px_rgba(244,63,94,0.65)] shrink-0">
-                      <YouTubeIcon className="w-4 h-4" />
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-white shadow-[0_6px_18px_-4px_rgba(244,63,94,0.65)] shrink-0">
+                      <YouTubeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                     <div className="whitespace-nowrap">
-                      <div className="text-xs font-bold text-[#14122B] flex items-center gap-1.5">
+                      <div className="text-[11px] sm:text-xs font-bold text-[#14122B] flex items-center gap-1.5">
                         YouTube Analytics
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
                       </div>
-                      <div className="text-[11px] text-[#5B5675]">Views &amp; Channel Telemetry</div>
+                      <div className="text-[9.5px] sm:text-[11px] text-[#5B5675]">Views &amp; Channel Telemetry</div>
                     </div>
                   </a>
 
@@ -479,19 +479,19 @@ export function ScrollStoryStage({
                   <button
                     type="button"
                     onClick={() => (onAnalyseContent ? onAnalyseContent() : document.getElementById('analyse-workspace')?.scrollIntoView({ behavior: 'smooth' }))}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-3xl signin-pearl-card hdr-signal-core flex flex-col items-center justify-center gap-2 animate-floatSlow z-20 p-4 cursor-pointer"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-40 sm:h-40 rounded-2xl sm:rounded-3xl signin-pearl-card hdr-signal-core flex flex-col items-center justify-center gap-1 sm:gap-2 animate-floatSlow z-20 p-2.5 sm:p-4 cursor-pointer"
                     aria-label="Open TRENDVEX Signal Core Analysis Workspace"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/images/trendvex-icon.png"
                       alt="TRENDVEX Signal Core"
-                      className="w-14 h-auto object-contain drop-shadow-[0_4px_16px_rgba(79,91,213,0.48)]"
+                      className="w-9 sm:w-14 h-auto object-contain drop-shadow-[0_4px_16px_rgba(79,91,213,0.48)]"
                     />
-                    <span className="text-[11px] font-extrabold tracking-[0.16em] text-[#14122B] uppercase">
+                    <span className="text-[9px] sm:text-[11px] font-extrabold tracking-[0.16em] text-[#14122B] uppercase">
                       TREND<span className="ig-gradient-text">VEX</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] text-[#5B5675] font-semibold -mt-1">
+                    <span className="inline-flex items-center gap-1 text-[8.5px] sm:text-[10px] text-[#5B5675] font-semibold -mt-0.5 sm:-mt-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
                       Signal Core
                     </span>
@@ -500,19 +500,19 @@ export function ScrollStoryStage({
                   {/* Node 2: X Intelligence (interactive pearl-white HDR card) */}
                   <a
                     href="/x"
-                    className="absolute bottom-3 right-0 signin-pearl-card hdr-node-card rounded-2xl px-4 py-3 flex items-center gap-3 z-20 group transform-gpu"
+                    className="absolute bottom-1 right-0 sm:bottom-3 signin-pearl-card hdr-node-card rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 z-20 group transform-gpu"
                     style={{ transform: 'translate3d(calc(var(--hero-mx, 0) * -7px), calc(var(--hero-my, 0) * -5px), 0)' }}
                     aria-label="Open X Intelligence"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-[0_6px_18px_-4px_rgba(14,165,233,0.65)] shrink-0">
-                      <XIcon className="w-4 h-4" />
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-[0_6px_18px_-4px_rgba(14,165,233,0.65)] shrink-0">
+                      <XIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                     <div className="whitespace-nowrap">
-                      <div className="text-xs font-bold text-[#14122B] flex items-center gap-1.5">
+                      <div className="text-[11px] sm:text-xs font-bold text-[#14122B] flex items-center gap-1.5">
                         X Intelligence
                         <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_#06b6d4]" />
                       </div>
-                      <div className="text-[11px] text-[#5B5675]">Public Posts &amp; Engagement</div>
+                      <div className="text-[9.5px] sm:text-[11px] text-[#5B5675]">Public Posts &amp; Engagement</div>
                     </div>
                   </a>
                 </div>

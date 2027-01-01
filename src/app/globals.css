@@ -1223,12 +1223,32 @@
     0 0 58px -20px rgba(214, 41, 118, 0.28);
 }
 
-/* Flatten extra outer section spacing when SameUiAnalysisWorkspace is embedded inside /dashboard */
-.dash-workspace-glow > section {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+/* Rainbow prism embedded workspace inside /dashboard */
+.dash-embedded-workspace-prism {
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 248, 255, 0.91) 48%, rgba(253, 242, 252, 0.93) 100%) padding-box,
+    linear-gradient(125deg, #06b6d4, #6366f1, #a855f7, #ec4899, #f97316, #eab308, #10b981, #06b6d4) border-box;
+  background-size: 100% 100%, 320% 320%;
+  border: 1.5px solid transparent;
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  animation: dashRainbowFlow 7s ease infinite;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 20px 52px -18px rgba(99, 102, 241, 0.30),
+    -14px 10px 38px -12px rgba(6, 182, 212, 0.34),
+    14px 10px 38px -12px rgba(236, 72, 153, 0.34);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease;
+}
+
+.dash-embedded-workspace-prism:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 26px 64px -14px rgba(79, 70, 229, 0.38),
+    -18px 12px 44px -10px rgba(6, 182, 212, 0.46),
+    18px 12px 44px -10px rgba(236, 72, 153, 0.44),
+    0 0 42px -10px rgba(249, 115, 22, 0.32);
 }
 
 /* ============================================================
@@ -1516,18 +1536,59 @@
   color: #ffffff !important;
 }
 
-.dash-shell .dash-workspace-glow,
-.dash-shell .dash-workspace-glow .text-white {
-  color: #f8fafc !important;
+.dash-shell .dash-workspace-glow {
+  color: #0f172a;
 }
 
-.dash-shell .dash-workspace-glow .text-slate-300,
-.dash-shell .dash-workspace-glow .text-slate-200 {
-  color: #e2e8f0 !important;
+.dash-shell .dash-workspace-glow .saas-card {
+  color: #0f172a;
 }
 
-.dash-shell .dash-workspace-glow .text-slate-400 {
-  color: #cbd5e1 !important;
+.dash-shell .dash-workspace-glow .bg-white\/5,
+.dash-shell .dash-workspace-glow .bg-white\/\[0\.04\],
+.dash-shell .dash-workspace-glow .bg-white\/\[0\.05\],
+.dash-shell .dash-workspace-glow .bg-white\/\[0\.06\],
+.dash-shell .dash-workspace-glow .bg-white\/10 {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-color: rgba(129, 140, 248, 0.25) !important;
+  box-shadow: 0 8px 24px -16px rgba(79, 70, 229, 0.20);
+}
+
+.dash-shell .dash-workspace-glow .saas-card .text-white:not(.dash-rainbow-active):not(.bg-gradient-to-r),
+.dash-shell .dash-workspace-glow .saas-card .text-slate-100,
+.dash-shell .dash-workspace-glow .saas-card .text-slate-200 {
+  color: #0f172a !important;
+}
+
+.dash-shell .dash-workspace-glow .saas-card .text-slate-300,
+.dash-shell .dash-workspace-glow .saas-card .text-slate-400 {
+  color: #334155 !important;
+}
+
+.dash-shell .dash-workspace-glow .saas-card .text-cyan-100,
+.dash-shell .dash-workspace-glow .saas-card .text-cyan-200,
+.dash-shell .dash-workspace-glow .saas-card .text-cyan-300 {
+  color: #0369a1 !important;
+}
+
+.dash-shell .dash-workspace-glow .saas-card .text-pink-200,
+.dash-shell .dash-workspace-glow .saas-card .text-pink-300,
+.dash-shell .dash-workspace-glow .saas-card .text-amber-200 {
+  color: #9d174d !important;
+}
+
+.dash-shell .dash-workspace-glow .hdr-glass {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(129, 140, 248, 0.28) !important;
+  color: #0f172a !important;
+  box-shadow: 0 6px 18px -10px rgba(99, 102, 241, 0.28);
+}
+
+.dash-shell .dash-workspace-glow .dash-rainbow-active,
+.dash-shell .dash-workspace-glow .dash-rainbow-active *,
+.dash-shell .dash-workspace-glow button.bg-gradient-to-r,
+.dash-shell .dash-workspace-glow button.bg-gradient-to-r * {
+  color: #ffffff !important;
 }
 
 /* ============================================================
