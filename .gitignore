@@ -33,10 +33,11 @@ venv/
 backend-springboot/.env
 !backend-springboot/.env.example
 
-# Local runtime DBs & caches
+# Local runtime DBs, caches & archives
 trendvex.db
 backend-springboot/data/
 tsconfig.tsbuildinfo
+*.zip
 
 # Misc
 .DS_Store
