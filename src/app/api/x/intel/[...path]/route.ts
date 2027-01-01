@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const BACKEND_BASE = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
+const TRENDVEX_API_URL = process.env.TRENDVEX_API_URL || 'http://127.0.0.1:8000';
 
 const ALLOWED_PREFIXES = new Set([
   'overview',
@@ -28,7 +28,7 @@ function buildTargetUrl(pathSegments: string[], search: string): string | null {
   if (encoded.some((s) => s === null)) {
     return null;
   }
-  return `${BACKEND_BASE}/api/x/intel/${encoded.join('/')}${search}`;
+  return `${TRENDVEX_API_URL}/api/x/intel/${encoded.join('/')}${search}`;
 }
 
 async function proxyRequest(
@@ -44,6 +44,10 @@ async function proxyRequest(
 
   try {
     const headers: Record<string, string> = {};
+    const cookie = request.headers.get('cookie');
+    if (cookie) headers['Cookie'] = cookie;
+    const ua = request.headers.get('user-agent');
+    if (ua) headers['User-Agent'] = ua;
     let body: string | undefined;
 
     if (method === 'POST') {

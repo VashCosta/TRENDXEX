@@ -21,6 +21,9 @@ public class XCompetitor {
 
     private Instant addedAt;
 
+    @Column(name = "owner_user_id", length = 36)
+    private String ownerUserId;
+
     public String getHandle() { return handle; }
     public void setHandle(String handle) { this.handle = handle; }
     public String getDisplayName() { return displayName; }
@@ -29,4 +32,6 @@ public class XCompetitor {
     public void setNotes(String notes) { this.notes = notes; }
     public Instant getAddedAt() { return addedAt; }
     public void setAddedAt(Instant addedAt) { this.addedAt = addedAt; }
+    public String getOwnerUserId() { return ownerUserId; }
+    public void setOwnerUserId(String ownerUserId) { this.ownerUserId = ownerUserId; }
 }

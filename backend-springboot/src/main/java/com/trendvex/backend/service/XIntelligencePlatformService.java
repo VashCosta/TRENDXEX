@@ -215,17 +215,36 @@ public class XIntelligencePlatformService {
     }
 
     public XCompetitor addCompetitor(String handle, String displayName, String notes) {
+        return addCompetitorForUser(handle, displayName, notes, null);
+    }
+
+    public XCompetitor addCompetitorForUser(String handle, String displayName, String notes, String ownerUserId) {
         String clean = handle.trim().replaceFirst("^@", "");
-        XCompetitor c = new XCompetitor();
+        XCompetitor existing = competitorRepo.findById(clean).orElse(null);
+        if (existing != null && existing.getOwnerUserId() != null && ownerUserId != null
+                && !existing.getOwnerUserId().equals(ownerUserId)) {
+            throw new com.trendvex.backend.exception.ApiException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "You do not have permission to modify another user's competitor record."
+            );
+        }
+        XCompetitor c = existing != null ? existing : new XCompetitor();
         c.setHandle(clean);
         c.setDisplayName(firstNonBlank(displayName, "@" + clean));
         c.setNotes(sanitize(notes));
+        c.setOwnerUserId(ownerUserId);
         c.setAddedAt(Instant.now());
         return competitorRepo.save(c);
     }
 
     public List<Map<String, Object>> listCompetitorComparisons() {
-        List<XCompetitor> competitors = competitorRepo.findAllByOrderByAddedAtDesc();
+        return listCompetitorComparisonsForUser(null, true);
+    }
+
+    public List<Map<String, Object>> listCompetitorComparisonsForUser(String ownerUserId, boolean isAdmin) {
+        List<XCompetitor> competitors = competitorRepo.findAllByOrderByAddedAtDesc().stream()
+                .filter(c -> isAdmin || ownerUserId == null || c.getOwnerUserId() == null || ownerUserId.equals(c.getOwnerUserId()))
+                .toList();
         List<Map<String, Object>> allPosts = getAllUnifiedPosts();
         List<Map<String, Object>> out = new ArrayList<>();
         for (XCompetitor c : competitors) {
@@ -258,6 +277,19 @@ public class XIntelligencePlatformService {
 
     public void deleteCompetitor(String handle) {
         String clean = handle.trim().replaceFirst("^@", "");
+        competitorRepo.deleteById(clean);
+    }
+
+    public void deleteCompetitorForUser(String handle, String ownerUserId, boolean isAdmin) {
+        String clean = handle.trim().replaceFirst("^@", "");
+        XCompetitor existing = competitorRepo.findById(clean).orElse(null);
+        if (existing == null) return;
+        if (!isAdmin && existing.getOwnerUserId() != null && !existing.getOwnerUserId().equals(ownerUserId)) {
+            throw new com.trendvex.backend.exception.ApiException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "You do not have permission to delete another user's competitor record."
+            );
+        }
         competitorRepo.deleteById(clean);
     }
 

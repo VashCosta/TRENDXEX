@@ -3,8 +3,14 @@ package com.trendvex.backend;
 import com.mongodb.MongoTimeoutException;
 import com.mongodb.client.MongoDatabase;
 import com.trendvex.backend.config.MongoAtlasConfig;
+import com.trendvex.backend.model.AppUser;
 import com.trendvex.backend.model.MongoHealthDocument;
+import com.trendvex.backend.model.UserSession;
+import com.trendvex.backend.repository.AppUserRepository;
+import com.trendvex.backend.repository.UserSessionRepository;
+import com.trendvex.backend.service.AuthService;
 import com.trendvex.backend.service.MongoStatusService;
+import jakarta.servlet.http.Cookie;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -17,8 +23,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -36,9 +45,29 @@ class MongoAtlasConfigTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private AppUserRepository appUserRepo;
+
+    @Autowired
+    private UserSessionRepository userSessionRepo;
+
     @Test
-    void testUnconfiguredMongoStatusIsHonestAndDoesNotBreakStartup() throws Exception {
-        mockMvc.perform(get("/api/db/mongo/status"))
+    void testUnconfiguredMongoStatusRequiresAdminAndDoesNotBreakStartup() throws Exception {
+        // Unauthenticated requests to Mongo diagnostics & sync must return 401
+        mockMvc.perform(get("/api/db/mongo/status")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/db/mongo/verify-rw")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/db/mongo/sync")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/db/mongo/collections")).andExpect(status().isUnauthorized());
+
+        // Ordinary user must receive 403 Forbidden
+        Cookie userCookie = createSessionCookie("mongo-test-user@example.com", "Regular User", "USER");
+        mockMvc.perform(post("/api/db/mongo/sync").cookie(userCookie))
+                .andExpect(status().isForbidden());
+
+        // Authenticated admin receives honest status without breaking startup
+        Cookie adminCookie = createSessionCookie("mongo-test-admin@trendvex.in", "Admin User", "ADMIN");
+
+        mockMvc.perform(get("/api/db/mongo/status").cookie(adminCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.configured").value(false))
                 .andExpect(jsonPath("$.connected").value(false))
@@ -49,10 +78,34 @@ class MongoAtlasConfigTest {
                 .andExpect(jsonPath("$.migration_performed").value(false))
                 .andExpect(jsonPath("$.indexes_defined").value(MongoAtlasConfig.RECOMMENDED_INDEXES.size()));
 
-        mockMvc.perform(post("/api/db/mongo/verify-rw"))
+        mockMvc.perform(post("/api/db/mongo/verify-rw").cookie(adminCookie))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.verified").value(false))
                 .andExpect(jsonPath("$.status").value("NOT_CONFIGURED"));
+    }
+
+    private Cookie createSessionCookie(String email, String fullName, String role) {
+        AppUser user = appUserRepo.findByEmailIgnoreCase(email).orElseGet(() -> {
+            AppUser u = new AppUser();
+            u.setId(UUID.randomUUID().toString());
+            u.setEmail(email);
+            u.setFullName(fullName);
+            u.setAuthProvider("EMAIL");
+            u.setEmailVerified(true);
+            u.setRole(role);
+            u.setCreatedAt(Instant.now());
+            return appUserRepo.save(u);
+        });
+        String rawToken = "test-token-" + UUID.randomUUID();
+        UserSession session = new UserSession();
+        session.setTokenHash(AuthService.sha256Hex(rawToken));
+        session.setUserId(user.getId());
+        session.setUserAgent("JUnit");
+        session.setCreatedAt(Instant.now());
+        session.setExpiresAt(Instant.now().plusSeconds(3600));
+        session.setRevoked(false);
+        userSessionRepo.save(session);
+        return new Cookie(AuthService.SESSION_COOKIE, rawToken);
     }
 
     @Test

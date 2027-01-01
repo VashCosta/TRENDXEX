@@ -116,8 +116,8 @@ class XContentIntelligenceTest {
         ));
 
         String csv = reportService.generateCsv(partial);
-        assertTrue(csv.contains("Not available with current X API access."));
-        assertTrue(csv.contains("Add a short question"));
+        assertTrue(csv.contains("Unavailable"));
+        assertTrue(csv.contains("WWE (@WWE)"));
 
         byte[] pdf = reportService.generatePdf(partial);
         assertTrue(pdf.length > 100);

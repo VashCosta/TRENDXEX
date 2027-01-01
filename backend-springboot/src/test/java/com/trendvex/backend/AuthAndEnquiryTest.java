@@ -376,7 +376,7 @@ class AuthAndEnquiryTest {
         Mockito.verify(mockMongo).promoteVerifiedUser(argThat(u -> u.isEmailVerified() && "maya@gmail.com".equals(u.getEmail())));
 
         mongoAuth.loginWithPassword("maya@gmail.com", "StrongPass1", true, "JUnit", new MockHttpServletResponse());
-        Mockito.verify(mockMongo).recordLastLogin(eq("maya@gmail.com"), any());
+        Mockito.verify(mockMongo).upsertUserSnapshot(argThat(u -> "maya@gmail.com".equals(u.getEmail())), notNull());
 
         // Resend domain probe: 0 domains -> EMAIL_DOMAIN_NOT_VERIFIED
         props.setEmailFromAddress("TRENDVEX <no-reply@auth.trendvex.in>");
