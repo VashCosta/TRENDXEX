@@ -19,8 +19,12 @@ RUN mvn -B clean test package
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S trendvex && adduser -S trendvex -G trendvex \
-    && mkdir -p /var/data \
+RUN addgroup -S trendvex \
+    && adduser -S trendvex -G trendvex \
+    && SECRETS_GRP=$(getent group 1000 | cut -d: -f1) \
+    && if [ -z "$SECRETS_GRP" ]; then addgroup -g 1000 rendersecrets && SECRETS_GRP=rendersecrets; fi \
+    && addgroup trendvex "$SECRETS_GRP" \
+    && mkdir -p /var/data /etc/secrets \
     && chown -R trendvex:trendvex /app /var/data
 
 COPY --from=builder --chown=trendvex:trendvex /build/target/trendvex-backend-1.0.0.jar /app/app.jar

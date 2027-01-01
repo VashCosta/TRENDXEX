@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+application-secrets.properties
+**/application-secrets.properties
 target/
 data/
 *.db

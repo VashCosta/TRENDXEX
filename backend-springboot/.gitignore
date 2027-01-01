@@ -4,6 +4,7 @@
 
 # Local environment & database
 .env
+application-secrets.properties
 data/
 *.db
 *.mv.db
