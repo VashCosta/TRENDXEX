@@ -1693,62 +1693,49 @@
   color: #0f172a;
 }
 
-/* Embedded dark-navy results panel stays dark, cohesive & eye-friendly (no glaring white box inside) */
+/* Luminous pearlescent rainbow prism workspace panel synced with dashboard theme */
 .dash-workspace-glow {
-  padding: 2px;
   border-radius: 1.75rem;
-  background: linear-gradient(120deg, #38bdf8, #818cf8, #c084fc, #f472b6, #fb923c, #38bdf8);
-  background-size: 320% 320%;
-  animation: dashRainbowFlow 12s ease infinite;
-  box-shadow: 0 18px 44px -22px rgba(15, 23, 42, 0.35);
+  box-shadow:
+    0 20px 54px -20px rgba(99, 102, 241, 0.28),
+    -12px 10px 36px -14px rgba(6, 182, 212, 0.26),
+    12px 10px 36px -14px rgba(236, 72, 153, 0.26);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease;
 }
 
-.dash-workspace-glow > section {
-  border-radius: 1.62rem;
-  background: linear-gradient(135deg, #0d1633 0%, #16183d 55%, #22143a 100%);
-  padding: 1.75rem !important;
-  color: #f8fafc;
-}
-
-.dash-shell .dash-workspace-glow .dash-card,
-.dash-shell .dash-workspace-glow .saas-card,
-.dash-shell .dash-workspace-glow .hdr-glass {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  color: #f8fafc !important;
+.dash-workspace-glow:hover {
+  box-shadow:
+    0 26px 64px -16px rgba(79, 70, 229, 0.36),
+    -16px 12px 44px -10px rgba(6, 182, 212, 0.42),
+    16px 12px 44px -10px rgba(236, 72, 153, 0.40),
+    0 0 38px -10px rgba(249, 115, 22, 0.28);
 }
 
 .dash-shell .dash-workspace-glow input:not([type="checkbox"]):not([type="radio"]),
 .dash-shell .dash-workspace-glow textarea,
-.dash-shell .dash-workspace-glow select,
-.dash-shell .dash-workspace-glow .liquid-glass-input {
-  color-scheme: dark;
-  background: rgba(15, 25, 52, 0.78);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #f8fafc;
+.dash-shell .dash-workspace-glow select {
+  color-scheme: light;
+  background: transparent;
+  color: #0f172a;
 }
 
 .dash-shell .dash-workspace-glow input::placeholder,
-.dash-shell .dash-workspace-glow textarea::placeholder,
-.dash-shell .dash-workspace-glow .liquid-glass-input::placeholder {
-  color: rgba(148, 163, 184, 0.82);
+.dash-shell .dash-workspace-glow textarea::placeholder {
+  color: #64748b;
 }
 
-.dash-shell .dash-workspace-glow .text-white {
-  color: #f8fafc !important;
-}
-.dash-shell .dash-workspace-glow .text-slate-300,
-.dash-shell .dash-workspace-glow .text-slate-200 {
-  color: #cbd5e1 !important;
-}
-.dash-shell .dash-workspace-glow .text-slate-400 {
-  color: #94a3b8 !important;
-}
-.dash-shell .dash-workspace-glow .bg-white\/5,
-.dash-shell .dash-workspace-glow .bg-white\/\[0\.04\],
-.dash-shell .dash-workspace-glow .bg-white\/\[0\.05\] {
-  background-color: rgba(255, 255, 255, 0.06) !important;
+.dash-shell .dash-workspace-glow .saas-card {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 251, 255, 0.93) 100%) padding-box,
+    linear-gradient(125deg, #06b6d4, #6366f1, #a855f7, #ec4899, #f97316, #eab308, #06b6d4) border-box !important;
+  background-size: 100% 100%, 300% 300% !important;
+  border: 1.5px solid transparent !important;
+  color: #0f172a !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 36px -18px rgba(99, 102, 241, 0.24),
+    -8px 6px 24px -14px rgba(6, 182, 212, 0.22),
+    8px 6px 24px -14px rgba(236, 72, 153, 0.22) !important;
 }
 
 /* Calm pearl-white hover-scan KPI strip inside workspace */
@@ -1792,8 +1779,7 @@
 .dash-shell .tvx-tile-card .ig-gradient-bg,
 .dash-shell .tvx-tile-card .ig-gradient-bg *,
 .dash-shell .tvx-telemetry-panel .ig-gradient-bg,
-.dash-shell .tvx-telemetry-panel .ig-gradient-bg *,
-.dash-shell .dash-workspace-glow .text-white {
+.dash-shell .tvx-telemetry-panel .ig-gradient-bg * {
   color: #ffffff;
 }
 .dash-shell .tvx-tile-card .text-slate-300,

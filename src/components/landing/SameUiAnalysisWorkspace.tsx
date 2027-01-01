@@ -1270,7 +1270,7 @@ export function SameUiAnalysisWorkspace({
                 <button
                   type="submit"
                   disabled={!urlInput.trim()}
-                  className="dash-rainbow-active px-6 py-3 rounded-xl text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer disabled:opacity-45 shrink-0 hover:brightness-110"
+                  className="dash-rainbow-active px-6 py-3 rounded-xl text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer disabled:opacity-75 shrink-0 hover:brightness-110"
                 >
                   <span>Analyse</span>
                   <ArrowRight className="w-4 h-4" />
