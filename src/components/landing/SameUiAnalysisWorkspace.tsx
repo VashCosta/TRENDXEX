@@ -1120,7 +1120,7 @@ export function SameUiAnalysisWorkspace({
   return (
     <section
       id="analyse-workspace"
-      className="relative z-10 px-5 sm:px-8 py-20 border-t border-white/15 backdrop-blur-md bg-[#0a153a]/65"
+      className="relative z-10 px-4 sm:px-8 py-10 sm:py-20 border-t border-white/15 backdrop-blur-md bg-[#0a153a]/65"
     >
       <div className="max-w-[1440px] mx-auto space-y-6">
         {/* Heading */}

@@ -48,6 +48,7 @@ export function ScrollStoryStage({
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [lowPowerDevice, setLowPowerDevice] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const smoothRef = useRef(0);
   const targetRef = useRef(0);
@@ -57,12 +58,20 @@ export function ScrollStoryStage({
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mq.matches);
-    const cores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 8;
-    setLowPowerDevice(cores <= 2 || window.innerWidth < 640);
+    const updateViewportFlags = () => {
+      const cores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 8;
+      setLowPowerDevice(cores <= 2 || window.innerWidth < 640);
+      setIsMobile(window.innerWidth < 768);
+    };
+    updateViewportFlags();
 
     const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener('change', listener);
-    return () => mq.removeEventListener('change', listener);
+    window.addEventListener('resize', updateViewportFlags);
+    return () => {
+      mq.removeEventListener('change', listener);
+      window.removeEventListener('resize', updateViewportFlags);
+    };
   }, []);
 
   // Compute scroll target progress inside 270vh stage spacer
@@ -233,10 +242,12 @@ export function ScrollStoryStage({
       ? interpolateRgb([14, 38, 102], [68, 28, 128], progress * 2)
       : interpolateRgb([68, 28, 128], [136, 36, 98], (progress - 0.5) * 2);
 
+  const compactStaticHero = reducedMotion || isMobile;
+
   // Scene opacities with smooth overlaps
-  const s1Opacity = reducedMotion ? 1 : clamp01(1 - (progress - 0.2) / 0.17);
-  const s2Opacity = reducedMotion ? 1 : clamp01((progress - 0.24) / 0.16) * clamp01(1 - (progress - 0.58) / 0.16);
-  const s3Opacity = reducedMotion ? 1 : clamp01((progress - 0.62) / 0.18);
+  const s1Opacity = compactStaticHero ? 1 : clamp01(1 - (progress - 0.2) / 0.17);
+  const s2Opacity = compactStaticHero ? 0 : clamp01((progress - 0.24) / 0.16) * clamp01(1 - (progress - 0.58) / 0.16);
+  const s3Opacity = compactStaticHero ? 0 : clamp01((progress - 0.62) / 0.18);
 
   const chartProgress = clamp01((progress - 0.28) / 0.35);
 
@@ -246,12 +257,12 @@ export function ScrollStoryStage({
       ref={spacerRef}
       onMouseMove={handleMouseMove}
       className="relative w-full"
-      style={{ height: reducedMotion ? 'auto' : '270vh' }}
+      style={{ height: compactStaticHero ? 'auto' : '270vh' }}
       aria-label="TRENDVEX Hero Showcase"
     >
       {/* Layer 1–6: Sticky Full-Viewport Cinematic Stage over fixed continuous video */}
       <div
-        className={`${reducedMotion ? 'relative min-h-screen py-28' : 'sticky top-0 h-screen'} w-full overflow-hidden`}
+        className={`${compactStaticHero ? 'relative pt-24 pb-10 sm:py-28' : 'sticky top-0 h-screen'} w-full overflow-hidden`}
       >
         {/* LAYER 2: Colour Grading Layer */}
         <div
@@ -284,7 +295,7 @@ export function ScrollStoryStage({
             style={{
               opacity: s1Opacity,
               pointerEvents: s1Opacity > 0.2 ? 'auto' : 'none',
-              transform: reducedMotion
+              transform: compactStaticHero
                 ? 'none'
                 : `translate3d(calc(var(--hero-mx, 0) * -6px), calc(${-progress * 70}px + var(--hero-my, 0) * -5px), 0) scale(${lerp(1, 0.95, clamp01(progress / 0.34))})`,
             }}
@@ -510,7 +521,7 @@ export function ScrollStoryStage({
           </div>
 
           {/* SCENE 02 — SIGNAL SYNTHESIS (scroll-driven transform) */}
-          {!reducedMotion && (
+          {!compactStaticHero && (
             <div
               className="absolute inset-x-5 sm:inset-x-8 lg:inset-x-12 xl:inset-x-14 max-w-[1440px] mx-auto"
               style={{
@@ -570,7 +581,7 @@ export function ScrollStoryStage({
           )}
 
           {/* SCENE 03 — TRANSITION TO INTELLIGENCE */}
-          {!reducedMotion && (
+          {!compactStaticHero && (
             <div
               className="absolute inset-x-5 sm:inset-x-8 max-w-4xl mx-auto text-center space-y-6"
               style={{
@@ -595,7 +606,7 @@ export function ScrollStoryStage({
         </div>
 
         {/* LAYER 6: Interactive Scene Progress & Prev/Next Controls */}
-        {!reducedMotion && (
+        {!compactStaticHero && (
           <div className="absolute right-4 sm:right-7 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5">
             <button
               type="button"
@@ -634,7 +645,7 @@ export function ScrollStoryStage({
         )}
 
         {/* Scroll Cue */}
-        {!reducedMotion && (
+        {!compactStaticHero && (
           <div
             className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 text-[11px] font-medium text-white/85 pointer-events-none"
             style={{ opacity: clamp01(1 - progress * 4) }}
